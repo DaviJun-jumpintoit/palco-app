@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icone-192.png">
-<script>window.PALCO_LIB='lib/';if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>window.PALCO_LIB='lib/';window.PALCO_SO_APP=1;if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </head>
 <body>
 <title>Palco</title>
@@ -217,6 +217,7 @@ mark{background:var(--green);color:var(--ink);border-radius:4px;padding:0 2px}
 @media (max-height:780px){.focus{padding-top:4px;padding-bottom:4px;font-size:13px;margin-bottom:6px}.ptop{padding:4px 0}.ptabs button{min-height:40px}.vis img,.vis .crop{max-height:19dvh}.pfoot .btn{min-height:46px}}
 .tab-cola .vis img,.tab-cola .vis .crop,.tab-dicas .vis img,.tab-dicas .vis .crop,.tab-banca .vis img,.tab-banca .vis .crop{max-height:13dvh}
 @media (orientation:landscape) and (max-height:480px){#pres .vis{display:none}.ptop{padding:4px 0}}
+.passos{margin:18px 0;padding-left:22px}.passos li{margin:10px 0}
 </style>
 
 <div id="app" aria-live="polite"></div>
@@ -790,7 +791,7 @@ function homeHTML(){
   <div style="margin:16px 0">${S.projs.length?S.projs.slice().sort((a,b)=>b.criado-a.criado).map((p,i)=>pcard(p,i)).join(''):`<div class="empty" style="color:var(--mute)">${MASCOT}<h2 style="color:var(--head)">Vamos subir ao palco?</h2><p>Crie sua primeira apresentação ou veja um exemplo pronto.</p></div>`}</div>
   <button class="btn g w" data-act="new">${ico('plus')} Nova apresentação</button>
   ${hasDemo?'':'<button class="btn w" style="margin-top:12px" data-act="demo">Ver um exemplo pronto</button>'}
-  <div class="hint"><b>No iPhone:</b> toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b> para abrir o Palco como app. ${DB.ok?'':'<br><b>Atenção:</b> o armazenamento do navegador está bloqueado. Nada será guardado depois de fechar.'}</div>`}
+  ${INSTALADO&&DB.ok?'':`<div class="hint">${INSTALADO?'':'<b>No iPhone:</b> toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b> para abrir o Palco como app. '}${DB.ok?'':'<br><b>Atenção:</b> o armazenamento do navegador está bloqueado. Nada será guardado depois de fechar.'}</div>`}`}
 function pcard(p,i){
   const n=p.blocos.length,d=p.blocos.filter(b=>b.feito).length,pct=n?Math.round(d/n*100):0;
   const tags=[p.arq.roteiro||p.blocos.length?'<span class="tag b">Roteiro</span>':'',p.arq.slides?`<span class="tag p">${p.arq.slides.n} slides</span>`:'',p.arq.poster?'<span class="tag y">Pôster</span>':'',p.arq.trabalho?'<span class="tag g">Trabalho</span>':'',p.demo?'<span class="tag x">Exemplo</span>':''].join('');
@@ -1018,6 +1019,21 @@ async function makeDemo(){
   p.arq.roteiro={nome:'roteiro de exemplo',n:5};
   S.projs.push(p);await save(p);return p}
 
+const roteiroJSON=p=>JSON.stringify({meta:{titulo:p.nome},blocos:p.blocos.map(b=>({titulo:b.titulo,objetivo:b.objetivo||'',fala:b.fala,cola:b.cola,gancho:b.gancho,dicas:b.dicas,banca:b.banca,poster:b.visual&&b.visual.tipo==='poster'?b.visual.rect:undefined,poster_rotulo:b.visual&&b.visual.rotulo,slide:b.visual&&b.visual.tipo==='slide'?b.visual.n:undefined})),apoio:p.apoio},null,1);
+
+/* ========= só como app no iPhone e iPad ========= */
+/* O iPadOS se apresenta como Mac: o toque é o que o separa. A trava só vale na página publicada (PALCO_SO_APP); no artifact não dá para instalar. */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const INSTALADO=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+/* o app instalado não enxerga o que foi salvo na aba do Safari: a trava oferece levar o roteiro. Sem projetos, não cria banco nenhum. */
+async function travaIOS(){
+  app.innerHTML=`<div class="empty" id="trava">${MASCOT}<h1 class="t">Instale o Palco para usar</h1><p class="mute">No iPhone e no iPad, o Palco só funciona como app, aberto pelo ícone da Tela de Início.</p></div>
+  <ol class="passos"><li>Abra este link no <b>Safari</b>. Se veio do WhatsApp ou do Instagram, escolha abrir no Safari.</li><li>Toque em <b>Compartilhar</b>.</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Abra o <b>Palco</b> pelo ícone novo, na primeira vez com internet.</li></ol><div id="antigos"></div>`;
+  let ps=[];try{const l=indexedDB.databases?await indexedDB.databases():[{name:'palco'}];if(l.some(d=>d.name==='palco')){await DB.init();ps=(await DB.all('p')||[]).filter(p=>p&&Array.isArray(p.blocos)&&p.blocos.length&&!p.demo)}}catch(e){}
+  if(!ps.length)return;
+  $('#antigos').innerHTML=`<div class="hint"><b>Já usou o Palco aqui no Safari?</b> O app instalado começa vazio. Salve cada roteiro e, no app, importe em <b>Roteiro de fala</b>. Slides, pôster e trabalho precisam ser enviados de novo.</div>`+ps.map((p,i)=>`<button class="btn w" style="margin-top:12px" data-i="${i}">Salvar roteiro: ${esc(p.nome)}</button>`).join('');
+  $('#antigos').onclick=e=>{const t=e.target.closest('[data-i]');if(!t)return;const p=ps[+t.dataset.i],a=document.createElement('a');a.href=URL.createObjectURL(new Blob([roteiroJSON(p)],{type:'application/json'}));a.download=(p.nome.replace(/[\\/:*?"<>|]+/g,' ').trim()||'roteiro')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}}
+
 /* ========= eventos ========= */
 document.addEventListener('click',async e=>{
   const sc=e.target.closest('[data-scrim]');
@@ -1036,7 +1052,7 @@ document.addEventListener('click',async e=>{
    case'import':pickFile(d.k);break;
    case'closelayer':closeLayer();break;
    case'doreplace':{const x=window.__pend;closeLayer();if(x)await applyRoteiro(x.p,x.r,x.name);break}
-   case'copyjson':{const j=JSON.stringify({meta:{titulo:p.nome},blocos:p.blocos.map(b=>({titulo:b.titulo,objetivo:b.objetivo||'',fala:b.fala,cola:b.cola,gancho:b.gancho,dicas:b.dicas,banca:b.banca,poster:b.visual&&b.visual.tipo==='poster'?b.visual.rect:undefined,poster_rotulo:b.visual&&b.visual.rotulo,slide:b.visual&&b.visual.tipo==='slide'?b.visual.n:undefined})),apoio:p.apoio},null,1);
+   case'copyjson':{const j=roteiroJSON(p);
     try{await navigator.clipboard.writeText(j);toast('Roteiro copiado. Cole em um arquivo .json para guardar.')}catch(er){layer(`<h2>Copie o roteiro</h2><p class="help">Seu navegador não deixou copiar sozinho. Selecione o texto e copie.</p><div class="fld"><textarea id="cj" rows="10" readonly>${esc(j)}</textarea></div><button class="btn g w" style="margin-top:12px" data-act="closelayer">Fechar</button>`);setTimeout(()=>$('#cj')?.select(),60)}break}
    case'delproj':layer(`<h2>Apagar "${esc(p.nome)}"?</h2><p class="help">Roteiro, slides, pôster e trabalho saem deste aparelho. Não dá para desfazer.</p><div class="row" style="margin-top:16px"><button class="btn w" data-act="closelayer">Cancelar</button><button class="btn r w" data-act="dodel">Apagar</button></div>`);break;
    case'dodel':{for(const k of await DB.keys('f'))if(String(k).startsWith(p.id+':')){dropUrl(k);await DB.del('f',k)}await DB.del('p',p.id);S.projs=S.projs.filter(x=>x.id!==p.id);closeLayer();S.view={name:'home'};render();break}
@@ -1105,6 +1121,7 @@ addEventListener('unhandledrejection',e=>{console.error('palco',e.reason&&e.reas
 /* ========= início ========= */
 (async()=>{
   const th=ls.get('palco.theme',null);if(th)document.documentElement.dataset.theme=th;
+  if(window.PALCO_SO_APP&&IOS&&!INSTALADO)return travaIOS();
   await DB.init();
   try{S.projs=await DB.all('p')||[]}catch(e){S.projs=[]}
   S.projs=S.projs.filter(p=>p&&p.id&&Array.isArray(p.blocos));
