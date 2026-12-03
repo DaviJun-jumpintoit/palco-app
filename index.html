@@ -24,23 +24,35 @@
    Paleta: Líquen Neon #DBEE00 + Azul Ardósia #1D3F6D. Cor guia o olhar: ardósia = fale ao público, neon = relance na cola, azul médio = olhe slide/pôster, azul céu = dicas/pausa/gesto, coral = banca. */
 :root{
   --ink:#1d3f6d;
-  --bg:#ffffff; --surface:#f3f6fa; --line:#dce3ec; --text:#2b4670; --head:#1d3f6d; --mute:#6c7f99; --link:#1d3f6d; --hl:#1d3f6d;
+  --bg:#ffffff; --surface:#f3f6fa; --line:#dce3ec; --text:#2b4670; --head:#1d3f6d; --mute:#52647f; --link:#1d3f6d; --hl:#1d3f6d;
   --green:#dbee00; --green-d:#a8b800; --green-s:#f6fac2;      /* Líquen Neon: ação e cola */
   --blue:#1d3f6d; --blue-d:#11284a; --blue-s:#e4ebf6;         /* Azul Ardósia: fala */
   --yellow:#8fb4e3; --yellow-d:#3a64a0; --yellow-s:#eaf1fb;   /* azul céu: dicas, pausas, gestos */
-  --red:#ff6b5b; --red-d:#d6402f; --red-s:#ffe6e2;            /* coral: banca e alertas */
+  --red:#ff6b5b; --red-d:#b83222; --red-s:#ffe6e2;            /* coral: banca e alertas */
   --purple:#4a78b5; --purple-d:#345c94; --purple-s:#e6eef9;   /* azul médio: olhar slide e pôster */
   --on:#ffffff; --scrim:rgba(14,30,54,.55); --shadow:rgba(14,30,54,.14);
+  /* iguais no claro e no escuro: texto sobre coral, botão de apagar, selo "olhar" e grifo translúcido */
+  --ink-r:#11284a; --danger:#b83222; --danger-b:#852419; --olhar:#345c94; --mark:rgba(219,238,0,.25);
   --f:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0e1e36; --surface:#162b49; --line:#2a4468; --text:#d6e2f3; --head:#f2f6fb; --mute:#8fa6c4; --link:#a9c8f0; --hl:#dbee00;
-  --green-s:#222a08; --blue:#35609f; --blue-d:#254a80; --blue-s:#17335a; --yellow-s:#1e3555; --yellow-d:#a9c8f0; --red-d:#ff8a7c; --red-s:#4a2420; --purple:#4f80c2; --purple-d:#9dbce8; --purple-s:#1b3558;
+  --green-s:#222a08; --blue:#35609f; --blue-d:#254a80; --blue-s:#17335a; --yellow-s:#1e3555; --yellow-d:#a9c8f0; --red-d:#ff8a7c; --red-s:#4a2420; --purple:#4372b4; --purple-d:#9dbce8; --purple-s:#1b3558;
   --scrim:rgba(0,0,0,.65); --shadow:rgba(0,0,0,.4); color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#0e1e36; --surface:#162b49; --line:#2a4468; --text:#d6e2f3; --head:#f2f6fb; --mute:#8fa6c4; --link:#a9c8f0; --hl:#dbee00;
-  --green-s:#222a08; --blue:#35609f; --blue-d:#254a80; --blue-s:#17335a; --yellow-s:#1e3555; --yellow-d:#a9c8f0; --red-d:#ff8a7c; --red-s:#4a2420; --purple:#4f80c2; --purple-d:#9dbce8; --purple-s:#1b3558;
+  --green-s:#222a08; --blue:#35609f; --blue-d:#254a80; --blue-s:#17335a; --yellow-s:#1e3555; --yellow-d:#a9c8f0; --red-d:#ff8a7c; --red-s:#4a2420; --purple:#4372b4; --purple-d:#9dbce8; --purple-s:#1b3558;
   --scrim:rgba(0,0,0,.65); --shadow:rgba(0,0,0,.4); color-scheme:dark}
+/* ===== outras paletas (escolha na tela inicial). Cada uma tem o claro, o escuro do aparelho e o escuro forçado ===== */
+:root[data-palette="cobalto"]{--ink:#0b1440; --bg:#ffffff; --surface:#f2f4fa; --line:#d9deee; --text:#1f2a56; --head:#0b1440; --mute:#56618a; --link:#1636b8; --hl:#1636b8; --green:#b8f000; --green-d:#84ad00; --green-s:#eef8cc; --blue:#1b44d6; --blue-d:#102c96; --blue-s:#e6ebfb; --yellow:#ffbe0b; --yellow-d:#8a5a00; --yellow-s:#fbf0d0; --red:#ff5a47; --red-d:#bd2415; --red-s:#fbe3df; --purple:#7a1fd1; --purple-d:#5a12a0; --purple-s:#efe5fa; --on:#ffffff; --scrim:rgba(8,14,48,.55); --shadow:rgba(8,14,48,.14); --ink-r:#0b1440; --danger:#bd2415; --danger-b:#8c1b10; --olhar:#5a12a0; --mark:rgba(184,240,0,.25);}
+@media (prefers-color-scheme:dark){:root[data-palette="cobalto"]:not([data-theme="light"]){--ink:#0b1440; --bg:#080d24; --surface:#121a3a; --line:#27335f; --text:#dce2f8; --head:#f5f7ff; --mute:#98a3cc; --link:#9db4ff; --hl:#b8f000; --green:#b8f000; --green-d:#84ad00; --green-s:#1c2b06; --blue:#2a52e0; --blue-d:#1b39a8; --blue-s:#111f55; --yellow:#ffbe0b; --yellow-d:#ffd35c; --yellow-s:#33260a; --red:#ff5a47; --red-d:#ff8f80; --red-s:#121a3a; --purple:#8a35de; --purple-d:#c79bff; --purple-s:#271347; --on:#ffffff; --scrim:rgba(0,0,0,.66); --shadow:rgba(0,0,0,.45);}}
+:root[data-palette="cobalto"][data-theme="dark"]{--ink:#0b1440; --bg:#080d24; --surface:#121a3a; --line:#27335f; --text:#dce2f8; --head:#f5f7ff; --mute:#98a3cc; --link:#9db4ff; --hl:#b8f000; --green:#b8f000; --green-d:#84ad00; --green-s:#1c2b06; --blue:#2a52e0; --blue-d:#1b39a8; --blue-s:#111f55; --yellow:#ffbe0b; --yellow-d:#ffd35c; --yellow-s:#33260a; --red:#ff5a47; --red-d:#ff8f80; --red-s:#121a3a; --purple:#8a35de; --purple-d:#c79bff; --purple-s:#271347; --on:#ffffff; --scrim:rgba(0,0,0,.66); --shadow:rgba(0,0,0,.45);}
+:root[data-palette="grafite"]{--ink:#0c1208; --bg:#ffffff; --surface:#f3f3f4; --line:#dddde0; --text:#2c2d33; --head:#121317; --mute:#5f616b; --link:#1747c4; --hl:#121317; --green:#4be32a; --green-d:#2fa514; --green-s:#e4f7dd; --blue:#1a43bd; --blue-d:#112c80; --blue-s:#e7ecfa; --yellow:#ffc400; --yellow-d:#855a00; --yellow-s:#faefcc; --red:#ff5c4d; --red-d:#bb2518; --red-s:#fae2df; --purple:#8e1cc4; --purple-d:#6a1194; --purple-s:#f2e4f8; --on:#ffffff; --scrim:rgba(12,13,16,.55); --shadow:rgba(12,13,16,.14); --ink-r:#0c1208; --danger:#bb2518; --danger-b:#8a1b12; --olhar:#6a1194; --mark:rgba(75,227,42,.25);}
+@media (prefers-color-scheme:dark){:root[data-palette="grafite"]:not([data-theme="light"]){--ink:#0c1208; --bg:#0d0e11; --surface:#181a1f; --line:#31343d; --text:#dcdee4; --head:#f6f7f9; --mute:#9a9ea9; --link:#94b4ff; --hl:#4be32a; --green:#4be32a; --green-d:#2fa514; --green-s:#10290a; --blue:#1d47b8; --blue-d:#14337f; --blue-s:#131f42; --yellow:#ffc400; --yellow-d:#ffd54d; --yellow-s:#302505; --red:#ff5c4d; --red-d:#ff9184; --red-s:#181a1f; --purple:#9a2fd0; --purple-d:#d59cf5; --purple-s:#2b1239; --on:#ffffff; --scrim:rgba(0,0,0,.68); --shadow:rgba(0,0,0,.5);}}
+:root[data-palette="grafite"][data-theme="dark"]{--ink:#0c1208; --bg:#0d0e11; --surface:#181a1f; --line:#31343d; --text:#dcdee4; --head:#f6f7f9; --mute:#9a9ea9; --link:#94b4ff; --hl:#4be32a; --green:#4be32a; --green-d:#2fa514; --green-s:#10290a; --blue:#1d47b8; --blue-d:#14337f; --blue-s:#131f42; --yellow:#ffc400; --yellow-d:#ffd54d; --yellow-s:#302505; --red:#ff5c4d; --red-d:#ff9184; --red-s:#181a1f; --purple:#9a2fd0; --purple-d:#d59cf5; --purple-s:#2b1239; --on:#ffffff; --scrim:rgba(0,0,0,.68); --shadow:rgba(0,0,0,.5);}
+:root[data-palette="ultravioleta"]{--ink:#180c42; --bg:#ffffff; --surface:#f5f3fa; --line:#e0dbee; --text:#2e2557; --head:#180c42; --mute:#655c88; --link:#3d23b8; --hl:#3d23b8; --green:#d4f500; --green-d:#98b000; --green-s:#f3f9cc; --blue:#3b24c4; --blue-d:#27168a; --blue-s:#ebe8fb; --yellow:#ff9e0f; --yellow-d:#8f4c00; --yellow-s:#fcedd6; --red:#ff5757; --red-d:#bd1f2c; --red-s:#fbe2e3; --purple:#b80f8a; --purple-d:#8a0866; --purple-s:#eee5fc; --on:#ffffff; --scrim:rgba(22,10,60,.55); --shadow:rgba(22,10,60,.14); --ink-r:#180c42; --danger:#bd1f2c; --danger-b:#8c1721; --olhar:#8a0866; --mark:rgba(212,245,0,.25);}
+@media (prefers-color-scheme:dark){:root[data-palette="ultravioleta"]:not([data-theme="light"]){--ink:#180c42; --bg:#100a2b; --surface:#1c1442; --line:#382c6b; --text:#e2dcf8; --head:#f8f6ff; --mute:#a89fd0; --link:#bcaeff; --hl:#d4f500; --green:#d4f500; --green-d:#98b000; --green-s:#272d05; --blue:#4a32d6; --blue-d:#3320a3; --blue-s:#221765; --yellow:#ff9e0f; --yellow-d:#ffbd5c; --yellow-s:#382305; --red:#ff5757; --red-d:#ff9494; --red-s:#1c1442; --purple:#bd1892; --purple-d:#ff94dc; --purple-s:#2a1458; --on:#ffffff; --scrim:rgba(0,0,0,.66); --shadow:rgba(0,0,0,.45);}}
+:root[data-palette="ultravioleta"][data-theme="dark"]{--ink:#180c42; --bg:#100a2b; --surface:#1c1442; --line:#382c6b; --text:#e2dcf8; --head:#f8f6ff; --mute:#a89fd0; --link:#bcaeff; --hl:#d4f500; --green:#d4f500; --green-d:#98b000; --green-s:#272d05; --blue:#4a32d6; --blue-d:#3320a3; --blue-s:#221765; --yellow:#ff9e0f; --yellow-d:#ffbd5c; --yellow-s:#382305; --red:#ff5757; --red-d:#ff9494; --red-s:#1c1442; --purple:#bd1892; --purple-d:#ff94dc; --purple-s:#2a1458; --on:#ffffff; --scrim:rgba(0,0,0,.66); --shadow:rgba(0,0,0,.45);}
 [hidden]{display:none!important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -59,7 +71,7 @@ h1,h2,h3{color:var(--head);font-weight:900;margin:0;line-height:1.15;text-wrap:b
 .btn:active{transform:translateY(2px);border-bottom-width:2px}
 .btn.g{background:var(--green);border-color:var(--green-d);color:var(--ink)}
 .btn.b{background:var(--blue);border-color:var(--blue-d);color:var(--on)}
-.btn.r{background:#d6402f;border-color:#a92d20;color:#fff}
+.btn.r{background:var(--danger);border-color:var(--danger-b);color:var(--on)}
 .btn.w{width:100%}
 .btn.sm{min-height:44px;padding:8px 14px;font-size:13px}
 .btn[disabled]{opacity:.45;pointer-events:none}
@@ -141,7 +153,8 @@ h1.t{font-size:26px}
 .src .bub{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none;color:var(--on)}
 .src b{display:block;color:var(--head);font-size:16px}
 .src span{display:block;font-size:13px;color:var(--mute);font-weight:700}
-.src .ok{color:var(--link)}
+.src .ok{display:inline;font-size:inherit;color:var(--link)}
+.comver{position:relative}.comver .src{padding-right:84px}.comver>.btn{position:absolute;right:12px;top:calc(50% - 6px);transform:translateY(-50%)}
 .empty{text-align:center;padding:28px 12px}
 .empty svg{width:120px;height:auto;margin:0 auto 10px}
 /* sheet */
@@ -155,6 +168,27 @@ h1.t{font-size:26px}
 .fld textarea{min-height:110px;resize:vertical;line-height:1.45}
 .fld input:focus,.fld textarea:focus,.fld select:focus,.search:focus{outline:none;border-color:var(--blue)}
 .help{font-size:13px;color:var(--mute);margin:6px 0 0;font-weight:700}
+.alertas{background:var(--red-s);border:2px solid var(--red);border-radius:14px;padding:8px 12px;margin-top:8px;color:var(--head);font-size:13px;overflow-wrap:anywhere}
+.alertas ul{margin:4px 0 0;padding-left:18px}
+.slab .al{display:inline-block;background:var(--red-s);color:var(--head);border:1px solid var(--red);border-radius:999px;padding:0 8px;font-size:12px;font-weight:900}
+.ideia{border:2px solid var(--line);border-radius:16px;padding:0 10px 10px;margin-top:12px}
+.comeco{display:flex;gap:8px;margin-top:6px}
+.exemplo{border:2px solid var(--line);border-radius:16px;padding:0 12px;margin:14px 0;overflow-wrap:anywhere}
+.exemplo summary{min-height:48px;padding:12px 0;font-weight:900;color:var(--head);cursor:pointer}
+.exemplo[open]{padding-bottom:12px}
+.ex-rot{margin:12px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--mute);font-weight:900}
+.ex-escrito{background:var(--surface);border-radius:12px;padding:8px;font-family:ui-monospace,Consolas,monospace;font-size:13px;color:var(--head)}
+.ex-linha{border-left:5px solid;padding:3px 8px;margin:2px 0}
+.ex-tela{border:2px solid var(--line);border-left-width:6px;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:14px;color:var(--head)}
+.ex-tela h3{font-size:13px;margin-bottom:4px}
+.ex-tela p,.ex-tela ul{margin:4px 0}
+.ex-tela ul{padding-left:18px}
+.ex-t{border-color:var(--head);font-weight:900}
+.ex-linha.ex-f,.ex-tela.ex-f{border-left-color:var(--purple)}
+.ex-linha.ex-c,.ex-tela.ex-c{border-left-color:var(--green-d);background:var(--green-s)}
+.ex-linha.ex-d,.ex-tela.ex-d{border-left-color:var(--yellow);background:var(--yellow-s)}
+.ex-linha.ex-b,.ex-tela.ex-b{border-left-color:var(--red);background:var(--red-s)}
+.abahelp{margin:0 0 12px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 .grid3 button{padding:0;border:2px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);aspect-ratio:16/9;position:relative}
 .grid3 button img{width:100%;height:100%;object-fit:cover;display:block}
@@ -174,7 +208,7 @@ h1.t{font-size:26px}
 .focus{padding-left:22px}.f-fala{padding-left:14px}
 .vis{display:block;width:100%;border:2px solid var(--purple);border-bottom-width:5px;border-radius:16px;padding:6px;background:var(--purple-s);margin-bottom:8px;position:relative;text-align:center}
 .vis img{max-height:24dvh;max-width:100%;border-radius:10px;display:block;margin:0 auto}
-.vis .crop{margin:0 auto;border-radius:10px;background-repeat:no-repeat;max-height:24dvh;background-color:#fff}
+.vis .crop{margin:0 auto;border-radius:10px;background-repeat:no-repeat;max-height:var(--crop,24dvh);background-color:#fff}
 .vtag{position:absolute;left:10px;top:-12px;background:var(--purple);color:var(--on);border-radius:99px;padding:1px 12px;font-size:12px;font-weight:900;letter-spacing:.5px;text-transform:uppercase}
 .vis-miss{border-style:dashed;color:var(--purple-d);font-size:14px;padding:12px}
 .ptabs{display:flex;gap:6px;margin-bottom:8px}
@@ -182,7 +216,7 @@ h1.t{font-size:26px}
 .ptabs button[aria-selected=true].t-fala{background:var(--blue);border-color:var(--blue-d);color:var(--on)}
 .ptabs button[aria-selected=true].t-cola{background:var(--green);border-color:var(--green-d);color:var(--ink)}
 .ptabs button[aria-selected=true].t-dicas{background:var(--yellow);border-color:var(--yellow-d);color:var(--ink)}
-.ptabs button[aria-selected=true].t-banca{background:var(--red);border-color:var(--red-d);color:var(--ink)}
+.ptabs button[aria-selected=true].t-banca{background:var(--red);border-color:var(--red-d);color:var(--ink-r)}
 .pbody{flex:1;min-height:0;overflow:auto;border-radius:18px;padding:14px 16px;border:2px solid var(--line);margin-bottom:8px;overscroll-behavior:contain;touch-action:pan-y}
 .pbody.k-fala{background:var(--blue-s);border-color:var(--line)}
 .pbody.k-cola{background:var(--surface);border-color:var(--line);display:flex;flex-direction:column;justify-content:safe center;gap:10px;overflow:hidden}
@@ -191,12 +225,21 @@ h1.t{font-size:26px}
 .pbody.k-banca{background:var(--surface);border-color:var(--red)}
 .btitle{font-size:13px;text-transform:uppercase;letter-spacing:.7px;color:var(--mute);font-weight:900;margin:0 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .fala p{margin:0 0 .8em;font-size:var(--fz,20px);line-height:1.5;color:var(--head);font-weight:700}
-.fala strong{font-weight:900;color:var(--hl);background:linear-gradient(transparent 62%,rgba(219,238,0,.45) 62%)}
-.cut{opacity:.55;font-weight:600}
+.fala strong{font-weight:900;background:var(--green);color:var(--ink);border-radius:6px;padding:0 .18em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.cut{color:var(--mute);font-weight:600;text-decoration:underline dashed var(--yellow-d);text-underline-offset:5px;text-decoration-thickness:1.5px}
+.cut::before{content:'✂ '}
 .enxuta .cut{display:none}
 .mk{display:inline-block;border-radius:8px;padding:0 8px;font-size:.72em;font-weight:900;letter-spacing:.4px;text-transform:uppercase;vertical-align:.12em;margin:0 2px;white-space:normal}
-.mk-pausa{background:var(--green);color:var(--ink)}.mk-gesto{background:var(--yellow-s);color:var(--yellow-d);border:2px solid var(--yellow)}
-.mk-olhar{background:var(--purple);color:var(--on)}
+.mk-pausa{background:var(--ink);color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green)}.mk-pausa::before{content:'‖ '}
+.mk-gesto{background:var(--yellow);color:var(--ink)}
+.mk-olhar{background:var(--olhar);color:var(--on)}
+/* a ponte para o próximo bloco no fim da fala, e a conexão com o fio condutor no alto das dicas */
+.ponte{background:var(--ink);border:2px solid var(--green);border-radius:16px;padding:10px 14px;margin-top:2px}
+.ponte small{display:block;font-size:11px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:var(--on)}
+.fala .ponte p{margin:0;color:var(--green);font-weight:900;font-size:calc(var(--fz,20px)*.92);line-height:1.3}
+.conx{background:var(--yellow-s);border:2px solid var(--yellow);border-left-width:8px;border-radius:16px;padding:12px 14px;margin-bottom:14px;color:var(--head)}
+.conx small{display:block;font-size:11px;font-weight:900;letter-spacing:.8px;text-transform:uppercase;color:var(--yellow-d);margin-bottom:2px}
+.conx div{font-size:18px;font-weight:900;line-height:1.35}
 .cpill{background:var(--bg);border:2px solid var(--line);border-left:8px solid var(--green);border-bottom-width:4px;border-radius:16px;padding:10px 14px;font-weight:900;color:var(--head);font-size:var(--cz,26px);line-height:1.2}
 .cpill.hook{border-color:var(--blue-d);background:var(--blue);color:var(--green)}
 .rich p{margin:0 0 .7em;color:var(--head)}.rich ul{margin:0 0 .7em;padding-left:1.2em}.rich li{margin-bottom:.45em;color:var(--head)}
@@ -211,7 +254,7 @@ h1.t{font-size:26px}
 .zwrap{overflow:auto;border-radius:12px;border:2px solid var(--line);max-height:62dvh;background:var(--surface);touch-action:pan-x pan-y pinch-zoom}
 .zinner{position:relative;width:100%}
 .zinner img{width:100%;display:block}
-.zrect{position:absolute;border:3px solid var(--green-d);background:rgba(219,238,0,.25);border-radius:4px;pointer-events:none}
+.zrect{position:absolute;border:3px solid var(--green-d);background:var(--mark);border-radius:4px;pointer-events:none}
 .picker{touch-action:none;cursor:crosshair}
 .search{margin-bottom:12px}
 .cfg{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px}.cfg .fld{margin-top:8px}.cfg input,.cfg select{padding:9px 10px}
@@ -219,11 +262,20 @@ mark{background:var(--green);color:var(--ink);border-radius:4px;padding:0 2px}
 .apoio p{margin:0 0 .8em;color:var(--text)}
 .notice{background:var(--yellow-s);border:2px solid var(--yellow);border-radius:14px;padding:10px 14px;color:var(--head);margin-bottom:12px;font-size:14px}
 .hint{background:var(--blue-s);border:2px solid var(--blue);border-radius:16px;padding:12px 14px;color:var(--head);margin:14px 0;font-size:14px}
-@media (max-height:640px){.vis img,.vis .crop{max-height:18dvh}.btn{min-height:44px}.pbody{padding:10px 12px}}
+@media (max-height:640px){.vis img,.vis .crop{max-height:18dvh;--crop:18dvh}.btn{min-height:44px}.pbody{padding:10px 12px}}
 /* iPhone no Safari (X ao 16, com as barras): menos coisa empilhada em cima, mais espaço para o texto */
-@media (max-height:780px){.focus{padding-top:4px;padding-bottom:4px;font-size:13px;margin-bottom:6px}.ptop{padding:4px 0}.ptabs button{min-height:40px}.vis img,.vis .crop{max-height:19dvh}.pfoot .btn{min-height:46px}}
-.tab-cola .vis img,.tab-cola .vis .crop,.tab-dicas .vis img,.tab-dicas .vis .crop,.tab-banca .vis img,.tab-banca .vis .crop{max-height:13dvh}
+@media (max-height:780px){.focus{padding-top:4px;padding-bottom:4px;font-size:13px;margin-bottom:6px}.ptop{padding:4px 0}.ptabs button{min-height:40px}.vis img,.vis .crop{max-height:19dvh;--crop:19dvh}.pfoot .btn{min-height:46px}}
+.tab-cola .vis img,.tab-cola .vis .crop,.tab-dicas .vis img,.tab-dicas .vis .crop,.tab-banca .vis img,.tab-banca .vis .crop{max-height:13dvh;--crop:13dvh}
+/* tela baixa: a cola aperta o espaçamento. O slide ou o pôster só sai (semvis, posto por fit) quando nem assim a cola cabe */
+@media (max-height:700px){.tab-cola .focus{display:none}.tab-cola .vis{padding:4px;margin:8px 0 6px}.tab-cola .ptabs{margin-bottom:6px}.pbody.k-cola{padding:8px 10px;gap:6px}.k-cola .cpill{padding:5px 10px;border-bottom-width:2px;line-height:1.15}}
+.pin-in.semvis .vis{display:none}
 @media (orientation:landscape) and (max-height:480px){#pres .vis{display:none}.ptop{padding:4px 0}}
+.paletas{margin-top:18px}.paletas>b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.7px;color:var(--mute);margin-bottom:6px}
+.paletas>div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pal{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;padding:6px 10px;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--head);font-weight:900;font-size:13px}
+.pal i{display:flex;flex:none;width:30px;height:20px;border-radius:6px;overflow:hidden;border:1px solid var(--line)}.pal i s{flex:1}
+.pal span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pal[aria-pressed=true]{border-color:var(--blue);background:var(--blue-s)}
 .passos{margin:18px 0;padding-left:22px}.passos li{margin:10px 0}
 </style>
 
@@ -272,11 +324,17 @@ const DB={db:null,ok:false,mem:{p:new Map(),f:new Map()},warned:false,
  async keys(st){if(!this.ok)return[...this.mem[st].keys()];try{return await this.req(st,'readonly',s=>s.getAllKeys())}catch(e){return[...this.mem[st].keys()]}},
  async all(st){if(!this.ok)return[...this.mem[st].values()];try{return await this.req(st,'readonly',s=>s.getAll())}catch(e){return[...this.mem[st].values()]}},
  warn(full){if(this.warned)return;this.warned=true;toast(full?'Sem espaço para salvar neste aparelho. Libere memória do navegador.':'O navegador bloqueou o armazenamento. Suas apresentações valem só até fechar esta página.',6000)}};
-const urlCache=new Map();
-async function fileUrl(k){if(urlCache.has(k))return urlCache.get(k);const b=await DB.get('f',k);if(!b)return null;const u=URL.createObjectURL(b);urlCache.set(k,u);return u}
-function dropUrl(k){const u=urlCache.get(k);if(u){URL.revokeObjectURL(u);urlCache.delete(k)}}
+const urlCache=new Map(),urlPend=new Map();
+/* um endereço por arquivo, mesmo com vários pedidos ao mesmo tempo */
+function fileUrl(k){if(urlCache.has(k))return Promise.resolve(urlCache.get(k));let q=urlPend.get(k);
+  if(!q){q=DB.get('f',k).then(b=>{if(urlPend.get(k)!==q)return fileUrl(k); /* o arquivo foi trocado no meio da leitura */
+    urlPend.delete(k);if(!b)return null;const u=URL.createObjectURL(b);urlCache.set(k,u);return u});urlPend.set(k,q)}
+  return q}
+function dropUrl(k){urlPend.delete(k);const u=urlCache.get(k);if(u){URL.revokeObjectURL(u);urlCache.delete(k)}}
 async function hydrate(root){
-  for(const el of $$('[data-fkey]',root)){const u=await fileUrl(el.dataset.fkey);if(!u)continue;if(el.tagName==='IMG')el.src=u;else el.style.backgroundImage=`url("${u}")`}}
+  await Promise.all($$('[data-fkey]',root).map(async el=>{const u=await fileUrl(el.dataset.fkey)||(el.dataset.falt?await fileUrl(el.dataset.falt):null);if(!u)return;if(el.tagName==='IMG')el.src=u;else el.style.backgroundImage=`url("${u}")`}))}
+/* grades de slides usam a miniatura; apresentações antigas, sem ela, caem na imagem grande */
+const mini=(p,n)=>`<img data-fkey="${p.id}:t:${n}" data-falt="${p.id}:s:${n}" alt="" decoding="async">`;
 
 /* ========= estado ========= */
 const S={projs:[],view:{name:'home'}};
@@ -302,10 +360,16 @@ function md(text){
     if(list){out.push('<ul>'+list.map(x=>`<li>${inline(x)}</li>`).join('')+'</ul>');list=null}
     if(l)out.push(`<p>${inline(l)}</p>`)}
   if(list)out.push('<ul>'+list.map(x=>`<li>${inline(x)}</li>`).join('')+'</ul>');return out.join('')}
+/* a linha "Conexão:" das dicas vira o cartão do alto; sai do texto antes de formatar, para não aparecer duas vezes */
+function dicas(text){
+  const L=String(text||'').split('\n'),re=/^\s*(?:[-•]\s*|\*\s+)?[*_]*\s*Conex[aã]o\s*[*_]*\s*:\s*(?:[*_]+(?=\s|$))?\s*/i,i=L.findIndex(l=>re.test(l)&&l.replace(re,'').trim());
+  if(i<0)return md(text);
+  let t=L.splice(i,1)[0].replace(re,'').trim();if((t.split('**').length-1)%2)t=t.replace('**','');
+  return `<div class="conx"><small>Conexão · fio condutor</small><div>${inline(t.charAt(0).toUpperCase()+t.slice(1))}</div></div>`+md(L.join('\n'))}
 function banca(text){
   const items=String(text||'').split('\n').map(l=>l.trim()).filter(Boolean);
   return items.map(l=>{l=l.replace(/^[-•]\s+/,'');const m=l.match(/^\*([^*]+)\*\s*(?:→|->|:)\s*([\s\S]*)$/)||l.match(/^([^?]+\?)\s*(?:→|->)?\s*([\s\S]*)$/);
-    return m?`<div class="qa"><b>${inline(m[1])}</b><div>${inline(m[2].replace(/^["“]|["”]$/g,''))}</div></div>`:`<div class="qa"><div>${inline(l)}</div></div>`}).join('')}
+    return m?`<div class="qa"><b>${inline(m[1])}</b><div>${inline(m[2].replace(/^["“]([^"“”]*)["”]$/,'$1'))}</div></div>`:`<div class="qa"><div>${inline(l)}</div></div>`}).join('')}
 const clean=t=>String(t||'').replace(/`?\[[^\]]*\]`?/g,'').replace(/\*/g,'');
 function secs(b){
   const w=t=>clean(t).trim().split(/\s+/).filter(Boolean).length;
@@ -369,7 +433,7 @@ function jsonToProj(j,p){
     const fl=txtOf(b.fala).trim();
     let cola=Array.isArray(b.cola)?b.cola.map(txtOf):typeof b.cola==='string'?b.cola.split(/\n|;|•/):[];cola=cola.map(x=>x.replace(/^\s*[-•*]\s*/,'').trim()).filter(Boolean);
     return mkBlock({titulo:txtOf(b.titulo).trim()||'Bloco',objetivo:txtOf(b.objetivo),fala:fl,cola:cola.length?cola:autoCola(fl),gancho:txtOf(b.gancho).trim(),dicas:txtOf(b.dicas).trim(),banca:txtOf(b.banca).trim(),visual:v})});
-  if(!bl.length)throw new Error('O JSON não tem a lista "blocos".');
+  if(!bl.length)throw new Error('Não achei os blocos da fala neste arquivo ou resposta.');
   return{blocos:bl,apoio:typeof j.apoio==='string'?j.apoio:'',poster_img:j.meta&&typeof j.meta.poster_img==='string'&&j.meta.poster_img.startsWith('data:image')?j.meta.poster_img:null,nome:(j.meta&&(j.meta.titulo||j.meta.title))||null}}
 
 /* ========= gerador de roteiro (P0) =========
@@ -448,7 +512,11 @@ function ehTrabalho(md){if(/^\s*(?:#{1,6}\s*)?\**(fala|cola|dicas?|banca|gancho)
   const sinais=[/^\W*(resumo|abstract)\b/im,/^\W*(refer[eê]ncias|bibliografia)\b/im,/palavras[- ]chave/i,/\([A-ZÀ-Ý]{3,}[^()]{0,40}(19|20)\d\d/,/resposta:\s*\**\s*[A-E]\b/i].filter(r=>r.test(md)).length;
   const bl=mdToBlocks(md),w=bl.map(b=>b.fala.split(/\s+/).length),tot=md.split(/\s+/).length;
   return sinais>=1&&tot>400||w.some(n=>n>350)||!bl.length&&tot>400}
-const cite=s=>'“'+(s.length>220?s.slice(0,217).trim()+'…':s)+'”';
+/* texto que a pessoa vê nunca é cortado no meio de uma palavra */
+function corta(s,n){s=String(s||'').trim();if(s.length<=n)return s;let t=s.slice(0,n-1);
+  if(/\S/.test(s.charAt(n-1))){const k=t.search(/\s+\S*$/);if(k>0)t=t.slice(0,k)}
+  return t.replace(/[\s,;:–—-]+$/,'')+'…'}
+const cite=s=>'“'+corta(s,218)+'”';
 const FIM='Agradecemos a atenção. Ficamos à disposição para perguntas.';
 function blocosDoTrabalho(p){
   let ss=secoes(fonteTxt(p));
@@ -567,7 +635,27 @@ function falada(f){if(f.split(' ').length<=22)return[f];
   const pre=pal==='mas'?'Mas ':pal==='pois'||pal==='porque'?'Isso porque ':pal==='por isso'?'Por isso, ':'';
   const seg=m[2].charAt(0).toUpperCase()+m[2].slice(1);return[m[1].replace(/[,;]$/,'')+'.',...falada(pre?pre+m[2]:seg)]}
 const SIGLA=/\b([A-Z]{2,6})s?\b/g,NAO_SIGLA=new Set(['SP','RJ','MG','RS','PR','SC','BA','PE','CE','DF','GO','ES','PA','AM','EUA','OK','TV','ID']);
-const chaves=f=>{const n=numIn(f),ws=f.replace(/[“”"().,;:!?]/g,' ').split(/\s+/).filter(w=>w.length>=4&&!STOP.has(norm(w))&&!(n&&n.includes(w)));return(n?n+' · ':'')+ws.slice(0,n?3:4).join(' ').toLowerCase()};
+/* cola: um trecho legível da própria frase, até 6 palavras, na ordem original (com o número, se houver) */
+const SOLTA=/^(a|o|as|os|um|uma|de|da|do|das|dos|d[ao]quel[ea]|e|em|no|na|nos|nas|num|numa|que|para|por|com|se|ao|à|aos|às|ou|mas|como|é|são|foi|ser|seu|sua|seus|suas|pel[oa]s?|entre|sobre|cada|este|esta|esse|essa|até|após|quando|onde|porque|pois|mais|muito|tem|têm|próxim[oa])$/i;
+const ENTRADA=/^(a|o|as|os|um|uma|e|mas|que|pois|porque|portanto|assim|além disso|por isso|também|então|já)\s+/i;
+/* onde a frase pode parar sem ficar pela metade: antes de preposição ou conjunção (nunca antes do que completa o verbo) */
+const PAUSAVEL=/^(e|mas|ou|que|para|por|porque|pois|quando|onde|como|com|sem|de|do|da|dos|das|em|no|na|nos|nas|ao|à|aos|às|entre|sobre|durante|até|após|segundo)$/i;
+function chaves(f){
+  const n=numIn(f),lim=SIM.test(f)?5:6;
+  const partes=clean(f).replace(/[✂⟧“”"]/g,'').replace(/\([^)]*\)/g,' ').replace(/R\$\s+/g,'R$\u00a0').split(/(?:[;:!?]|[.,](?=\s|$)|[ \t\n][–—][ \t\n])/).map(x=>x.trim().replace(ENTRADA,'').replace(ENTRADA,'')).filter(x=>x.split(/[ \t\n]+/).length>=2);
+  const num=n.replace(/R\$\s+/,'R$\u00a0');
+  const alvo=(num&&partes.find(x=>x.includes(num)))||partes.find(x=>x.split(/[ \t\n]+/).length>=3)||partes[0]||clean(f).trim();
+  const w=alvo.split(/[ \t\n]+/).filter(Boolean),cheia=x=>!SOLTA.test(x)&&!STOP.has(norm(x))&&(x.length>=3||/\d/.test(x));
+  /* escolhe o trecho de até 6 palavras com mais conteúdo, que comece e termine num ponto natural; empate: o primeiro */
+  const primeiro=Math.max(0,w.findIndex(x=>!SOLTA.test(x)));let melhor=null,nota=-1e9;
+  for(let i=0;i<w.length;i++){if(SOLTA.test(w[i]))continue;
+    for(let j=i+1;j<w.length&&j<i+lim;j++){if(SOLTA.test(w[j])||/^(não|nunca|nem)$/i.test(w[j]))continue;
+      const t=w.slice(i,j+1),prox=w[j+1],perdeu=w.slice(Math.max(0,i-5),i).some(x=>/^(não|nunca|sem|nem)$/i.test(x));
+      const v=t.filter(cheia).length+(!prox?2:PAUSAVEL.test(prox)?1:-4)+(i===primeiro?3:SOLTA.test(w[i-1]||'')?0:-3)+(num&&t.join(' ').includes(num)?8:0)-(perdeu?10:0)-(i!==primeiro&&/^(R\$)?\d/.test(t[0])?3:0); /* número sem o nome do que mede */
+      if(v>nota){nota=v;melhor=t}}}
+  let t=(melhor||w.slice(0,lim)).join(' ').replace(/\u00a0/g,' ').replace(/[.,;:]+$/,'');t=t.charAt(0).toUpperCase()+t.slice(1);
+  if(SIM.test(f)&&!SIM.test(t))t='Simulação: '+t.charAt(0).toLowerCase()+t.slice(1);
+  return t}
 /* monta, mede o tempo de fala e corrige a quantidade de palavras até ficar perto dos minutos pedidos (ou o texto acabar) */
 function gerarLocal(p){
   const meta=cfgOf(p).min*60;let alvo=meta*1.8,melhor=null,dif=1e9;
@@ -630,10 +718,12 @@ function montar(p,total){
   if(c.tipo==='feira'&&blocos.length>=3){const res=all.find(f=>pap[ss.findIndex(s=>s.fr.includes(f))]==='resultado'&&numIn(f))||all.find(f=>numIn(f)),obj=all.find(f=>/objetiv|propo/i.test(f));
     const fr=[gancho,obj,res].filter(Boolean).filter((x,k,a)=>a.indexOf(x)===k).flatMap(falada).slice(0,4);
     if(fr.length)blocos.unshift(mkBlock({titulo:'Versão de 30 segundos',objetivo:'Repetir para cada visitante',fala:'[OLHAR: visitante] '+fr.join(' [PAUSA] '),cola:fr.map(chaves),gancho:'Quer que eu explique como fizemos?',dicas:'Use esta versão quando a pessoa está de passagem; o roteiro completo é para quem parar.\nAponte para o título do banner enquanto fala.',banca:'- *Quanto tempo levou?* → O trabalho não informa; dizer o que vocês lembram com honestidade.'}))}
-  /* grupo: divide os blocos pelo número de palavras */
-  if(c.pessoas>1){const tot=blocos.reduce((a,b)=>a+secs(b)[0],0);let acc=0,ult=0;
-    blocos.forEach(b=>{const t=secs(b)[0];let k=Math.min(c.pessoas-1,Math.floor((acc+t/2)/tot*c.pessoas));if(k<ult)k=ult;ult=k;acc+=t;b.titulo+=` · Pessoa ${k+1}`})}
+  dividirPessoas(blocos,c);
   return blocos}
+/* grupo: divide os blocos pelo número de palavras */
+function dividirPessoas(blocos,c){
+  if(c.pessoas>1){const tot=blocos.reduce((a,b)=>a+secs(b)[0],0);let acc=0,ult=0;
+    blocos.forEach(b=>{const t=secs(b)[0];let k=Math.min(c.pessoas-1,Math.floor((acc+t/2)/tot*c.pessoas));if(k<ult)k=ult;ult=k;acc+=t;b.titulo+=` · Pessoa ${k+1}`})}}
 /* nenhum campo em branco depois de uma IA responder */
 function completar(bl,p){const ns=p&&p.arq.slides?p.arq.slides.n:0;bl.forEach(b=>{if(b.visual&&b.visual.tipo==='slide'&&!ns)b.visual=null});ligarVisuais(bl,p);treinarRoteiro(bl,p);return bl}
 /* liga ao slide ou ao trecho do pôster os blocos que ainda não olham para nada */
@@ -655,7 +745,80 @@ const COMUNS={pt:/(?:^|[^a-zà-ÿ])(?:não|uma|para|com|são|também|pela|pelo|e
 function idioma(t){const s=String(t||'').toLowerCase().slice(0,20000),n=s.split(/\s+/).length;if(n<40)return '';
   const v=Object.entries(COMUNS).map(([k,re])=>[k,(s.match(re)||[]).length/n]).sort((a,b)=>b[1]-a[1]);
   return v[0][1]>.07&&v[0][1]>v[1][1]*1.4?v[0][0]:''}
-const guiaDe=p=>Object.assign({publico:'',objetivo:'',abertura:''},p.guia||{});
+/* "objetivo" é a mensagem que o público deve lembrar */
+const guiaDe=p=>Object.assign({publico:'',objetivo:'',abertura:'',ideias:[],ligacoes:[],comparacoes:[],resposta:''},p.guia||{});
+/* ===== roteiro com as ideias da pessoa, sem IA: quem conecta é quem apresenta; o arquivo só dá apoio ===== */
+const maiuscula=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const frase=s=>{s=String(s||'').trim();if(!s)return '';s=maiuscula(s);return /[.!?…]["”)]*$/.test(s)?s:s+'.'};
+const semPonto=s=>String(s||'').trim().replace(/[\s.;]+$/,'');
+const docDoGuia=p=>p.apoioMd||p.apoio||p.posterMd||p.slidesMd||''; /* o próprio roteiro não serve de apoio para si mesmo */
+function montarGuiado(p){
+  const c=cfgOf(p),g=guiaDe(p),msg=semPonto(g.objetivo),abre=String(g.abertura||'').trim(),resp=String(g.resposta||'').trim();
+  const ids=[0,1,2].map(i=>({t:semPonto((g.ideias||[])[i]),comp:semPonto((g.comparacoes||[])[i]),lig:String((g.ligacoes||[])[i]||'').trim()})).filter(x=>x.t);
+  if(!ids.length)throw new Error('Escreva pelo menos uma ideia, ou toque em Pular.');
+  const n=nBlocos(c),total=c.min*60;
+  /* apoio: frases do arquivo que repetem palavras da ideia ou da comparação; cada frase serve a uma ideia só */
+  const doc=docDoGuia(p)?[...new Map(secoes(docDoGuia(p)).flatMap(s=>s.fr).map(f=>[norm(f),f])).values()]:[],usadas=new Set();
+  ids.forEach(x=>{const k=new Set(toks(x.t+' '+x.comp)),achadas=doc.map((f,i)=>({f,i,v:new Set(toks(f).filter(w=>k.has(w))).size})).filter(y=>y.v&&!usadas.has(y.f)).sort((a,b)=>b.v-a.v||a.i-b.i);
+    const alvo=total*.6/ids.length*2;let q=0;x.apoio=[];for(const y of achadas){if(q>=alvo)break;x.apoio.push(y);usadas.add(y.f);q+=y.f.split(/\s+/).length}
+    x.apoio=x.apoio.sort((a,b)=>a.i-b.i).map(y=>y.f)});
+  /* quantos blocos: poucos minutos juntam mapa à abertura e retomada ao fechamento; muitos abrem a ideia em duas, só se houver material */
+  const temMapa=n>=ids.length+3||ids.length===1,temRet=n>=ids.length+4;
+  let grupos=ids.map(x=>[x]);
+  const cabem=Math.max(1,n-2-(temMapa?1:0)-(temRet?1:0));
+  while(grupos.length>cabem){const a=grupos.pop();grupos[grupos.length-1].push(...a)}
+  let sobra=cabem-grupos.length;const parte=new Set();
+  ids.forEach(x=>{if(sobra>0&&(x.comp||x.apoio.length>=2)){parte.add(x);sobra--}});
+  const plano=[{k:'abertura',peso:1}];if(temMapa)plano.push({k:'mapa',peso:.6});
+  grupos.forEach(gr=>{if(gr.length===1&&parte.has(gr[0])){const x=gr[0],div=x.apoio.length>=2,m=div?Math.ceil(x.apoio.length/2):0; /* sem duas frases de apoio, a comparação vira o segundo bloco */
+      plano.push({k:'ideia',gr,peso:1,apoio:x.apoio.slice(0,m),sem2:!div});plano.push({k:'pratica',gr,peso:1,apoio:x.apoio.slice(m),sem2:!div})}
+    else plano.push({k:'ideia',gr,peso:2*gr.length,apoio:gr.flatMap(x=>x.apoio)})});
+  if(temRet)plano.push({k:'retomada',peso:.7});plano.push({k:'fim',peso:.8});
+  const soma=plano.reduce((a,b)=>a+b.peso,0),ORD=['Primeira','Segunda','Terceira'];
+  const lista=ids.map((x,i)=>`${ids.length>1?ORD[i]+' ideia':'A ideia'}: ${frase(x.t)}`).join(' ');
+  const principal=msg?`O principal para lembrar: ${frase(msg)}`:'';
+  const blocos=plano.map((s,j)=>{
+    const alvo=Math.max(10,Math.round(total*s.peso/soma/5)*5),palavras=alvo*2,prox=plano[j+1];
+    let titulo,objetivo,partes=[],cola=[],dicas,papel;
+    if(s.k==='abertura'){papel='abertura';titulo='Abertura';objetivo='Prender a atenção';partes=[frase(abre),principal,temMapa?'':lista];cola=[abre&&corta(abre,60),msg&&corta(msg,60),!temMapa&&'dizer as ideias']}
+    else if(s.k==='mapa'){papel='outro';titulo='Mapa da fala';objetivo='Mostrar o caminho';partes=[lista];cola=ids.map(x=>corta(x.t,60))}
+    else if(s.k==='retomada'){papel='outro';titulo='Retomada';objetivo='Juntar as ideias';partes=['Juntando tudo.',...ids.map(x=>frase(x.t))];cola=ids.map(x=>corta(x.t,60))}
+    else if(s.k==='fim'){papel='conclusao';titulo='Fechamento';objetivo='Deixar a mensagem principal';partes=[temRet?'':ids.map(x=>frase(x.t)).join(' '),frase(resp),principal,FIM];cola=[resp&&corta(resp,60),msg&&corta(msg,60),'agradecer']}
+    else{papel='outro';titulo=corta(maiuscula(s.gr.map(x=>x.t).join(' e ')),48)+(s.k==='pratica'?' (na prática)':'');objetivo=s.k==='pratica'?'Dar o exemplo':'Explicar a ideia';
+      const compAqui=s.k==='pratica'?s.sem2:!s.sem2,comp=x=>x.comp&&compAqui?`Para comparar: ${frase(x.comp)}`:'';
+      s.gr.forEach((x,k)=>{if(k&&s.gr[k-1].lig)partes.push(frase(s.gr[k-1].lig));if(s.k==='ideia')partes.push(frase(x.t));partes.push(comp(x))});
+      /* frases do arquivo até completar o tempo do bloco */
+      let q=partes.join(' ').split(/\s+/).filter(Boolean).length;const ap=[];for(const f of s.apoio){if(ap.length&&q+f.split(/\s+/).length>palavras*1.1)break;ap.push(...falada(f));q+=f.split(/\s+/).length}
+      s.usado=ap;partes.push(ap.join(' '));
+      cola=[...s.gr.map(x=>compAqui&&x.comp&&corta(x.comp,60)),...s.gr.map(x=>corta(x.t,60)),...ap.map(chaves)]}
+    const fim=s.gr&&s.gr[s.gr.length-1];
+    const padrao=!prox?'':prox.k==='fim'?LIGA.conclusao:prox.k==='retomada'?'Para juntar tudo.':prox.k==='mapa'?'Este é o caminho da fala.':prox.k==='pratica'?'Olhando isso de perto.':s.k==='abertura'||s.k==='mapa'?'Vamos à primeira ideia.':'Agora, a próxima ideia.';
+    const liga=fim&&prox&&(prox.k==='ideia')?fim.lig:'';
+    const gancho=!prox?FIM:liga?frase(liga):padrao;
+    dicas=TATICA[papel];if(partes.some(x=>SIM.test(x)))dicas+='\nEste trecho é simulação ou estimativa: diga “na simulação, esperamos”, nunca “comprovamos”.';
+    const ref=s.usado&&s.usado[0],banca=`- *${BANCA_PAPEL[papel]}* → ${ref?cite(ref)+' (trecho do que você subiu)':'Responda com o que você sabe; se não souber, diga que vai conferir.'}`;
+    const fl=partes.filter(Boolean),corpo=fl.length>1?fl[0]+' [PAUSA]\n\n'+fl.slice(1).join(' '):fl[0]||'';
+    const b=mkBlock({titulo,objetivo,fala:corpo,cola:[...new Set(cola.filter(Boolean).map(maiuscula))].slice(0,4),gancho,dicas,banca,alvo});
+    if(s.k==='ideia'&&!(prox&&prox.k==='pratica'&&s.sem2)&&s.gr.some(x=>!x.comp))b.semEx=1;
+    if(fim&&prox&&prox.k==='ideia'&&!fim.lig)b.semLig=gancho;
+    return b});
+  ligarVisuais(blocos,p);dividirPessoas(blocos,c);return blocos}
+/* ===== alertas de escrita: aparecem na trilha e no editor, nunca no ensaio ===== */
+const PROIBIDAS=/hoje (eu )?(vou|vamos|irei|iremos) falar sobre|como todos (n[oó]s )?sabemos|em suma/i;
+const SO_EDITOR=new Set(['tempo']); /* marca mais da metade dos blocos num roteiro montado (as palavras da pessoa raramente enchem o tempo): só no editor */
+function alertas(b,todos){
+  const t=clean(String(b.fala||'').replace(/\[[^\]]*\]/g,' ')).replace(/[✂⟧]/g,''),out=[];
+  const conta=x=>x.split(/\s+/).filter(w=>/[\p{L}\p{N}]/u.test(w)).length;
+  const longas=t.replace(/([.!?…])\s+/g,'$1\n').split(/\n+/).filter(x=>conta(x)>22); /* sem lookbehind: em iPhone antigo o app abriria em branco */
+  if(longas.length)out.push({tipo:'frase',msg:`${longas.length>1?longas.length+' frases':'Uma frase'} com mais de 22 palavras (começa em “${corta(longas[0],40)}”). Quebre em duas.`});
+  if(b.alvo){const s=conta(t)/2+((b.fala||'').match(/\[PAUSA\]/gi)||[]).length*3,d=(s-b.alvo)/b.alvo;
+    if(Math.abs(d)>.1)out.push({tipo:'tempo',msg:`Bloco ${d>0?'acima':'abaixo'} do tempo: cerca de ${fmt(Math.round(s))} para ${fmt(b.alvo)}. ${d>0?'Corte':'Acrescente'} perto de ${Math.max(1,Math.round(Math.abs(s-b.alvo)*2))} palavras.`})}
+  if((t.match(/\d+(?:[.,]\d+)*/g)||[]).length>3)out.push({tipo:'numeros',msg:'Mais de 3 números neste bloco. Fique com os que o público precisa lembrar.'});
+  const pr=t.match(PROIBIDAS);if(pr)out.push({tipo:'proibida',msg:`Troque “${pr[0]}”: vá direto ao assunto.`});
+  if(b.semEx&&!/para comparar|por exemplo|[eé] como|imagine/i.test(t))out.push({tipo:'exemplo',msg:'Falta um exemplo: compare a ideia com algo do dia a dia (“é como…”).'});
+  if(b.semLig&&(!String(b.gancho||'').trim()||b.gancho===b.semLig))out.push({tipo:'ligacao',msg:'Falta ligar à próxima ideia: complete a próxima frase com “por isso…” ou “só que…”.'});
+  return todos?out:out.filter(a=>!SO_EDITOR.has(a.tipo))}
+const alertasHTML=b=>{const a=alertas(b,true);return a.length?`<div class="alertas"><b>${a.length>1?a.length+' pontos':'1 ponto'} para melhorar</b><ul>${a.map(x=>`<li data-al="${x.tipo}">${esc(x.msg)}</li>`).join('')}</ul></div>`:''};
 const PROMPT=`Você domina o tema abaixo e é um orador experiente. Seu trabalho NÃO é resumir o material. É entender, simplificar e CONECTAR as informações em uma fala que quem apresenta queira dizer e quem ouve consiga recontar.
 
 DADOS
@@ -763,7 +926,7 @@ TRECHOS DO PÔSTER:
 <documento>
 {{DOCUMENTO}}
 </documento>`;
-function slidesTxt(p){const s=p.arq.slides;if(!s||!s.n)return '(nenhum)';const t=s.txt||[];return Array.from({length:s.n},(_,i)=>`Slide ${i+1}: ${String(t[i]||'').replace(/\s+/g,' ').trim().slice(0,160)||'(sem texto)'}`).join('\n')}
+function slidesTxt(p){const s=p.arq.slides;if(!s||!s.n)return '(nenhum)';const t=s.txt||[];return Array.from({length:s.n},(_,i)=>{const x=String(t[i]||'').replace(/\s+/g,' ').trim();return `Slide ${i+1}: ${corta(x,160)||'(sem texto)'}`}).join('\n')}
 function partes(p,lim){
   const ss=secoes(fonteTxt(p)),src=ss.length?ss.map(s=>'## '+s.titulo+'\n'+s.fr.join(' ')):[String(fonteTxt(p))];
   const out=[];let cur='';
@@ -779,25 +942,30 @@ function mkPrompt(p,i,parts){
   const R={PUBLICO:g.publico.trim()||ni,OBJETIVO:g.objetivo.trim()||ni,INTRO:g.abertura.trim()||'criar',TEMA:temaDe(p.apoioMd)||'identifique no documento',TIPO:TIPOS[c.tipo]||TIPOS.banca,MIN:String(min).replace('.',','),PAL:Math.round(min*120),PESSOAS:c.pessoas>1?`${c.pessoas} pessoas, que dividem os blocos`:'1 pessoa',PARTE:extra,NB:String(nbT),
     QUEM:c.pessoas>1?`\n- QUEM: em cada bloco, escreva QUEM: Pessoa 1, Pessoa 2… dividindo a fala de forma equilibrada.`:'',DOCUMENTO:parts[i],SLIDES:slidesTxt(p),POSTER:secs.length?secs.map(x=>'- '+x.titulo).join('\n'):'(nenhum)'};
   return PROMPT.replace(/\{\{(\w+)\}\}/g,(m,k)=>k in R?R[k]:m)}
+/* marca de fim: com === em qualquer caixa, ou sozinha na linha em maiúsculas. Uma fala que começa com "Fim" ou "Continua" não é marca. */
+const marca=p=>[new RegExp('^[ \\t#*>]*={2,}[ \\t*]*(?:'+p+')\\b','im'),new RegExp('^[ \\t#*>=]*(?:'+p+')[ \\t#*=.:!]*$','m')];
+const ondeMarca=(s,p)=>Math.min(...marca(p).map(re=>{const m=s.match(re);return m?m.index:s.length}));
 /* lê a resposta da IA no formato de texto (=== BLOCO). Aproveita blocos completos se vier cortada. */
 function lerPlano(txt,p){
   let s=String(txt||'').replace(/\r/g,'');const f=s.match(/```[a-z]*\n?([\s\S]*?)(```|$)/i);if(f&&/BLOCO/i.test(f[1]))s=f[1];
   s=s.replace(/[“”]/g,'"');
-  const fim=/^\s*[#*=\s]*FIM\b/im.test(s),cont=/^\s*[#*=\s]*CONTINUA/im.test(s);
-  const partes=s.split(/^\s*[#*>\s]*=*\s*BLOCO\s*\d*\s*[:\-–—.)]*\s*/im).slice(1);
-  const LAB=/^\s*[*_#]*\s*(TEMPO|FALA|COLA|GANCHO|OLHAR|DICAS?|BANCA|QUEM|SLIDE)\s*[*_]*\s*:\s*[*_]*\s*(.*)$/i;
+  const fim=ondeMarca(s,'FIM')<s.length,cont=ondeMarca(s,'CONTINUA')<s.length;
+  /* início de bloco: com === ou #, ou BLOCO 1 seguido de pontuação; "Bloco de concreto" no meio da fala não abre bloco */
+  const partes=s.replace(/^[ \t]*BLOCO(?=[ \t]*\d)/gm,'=== BLOCO').split(/^[ \t]*(?:[#*>=][#*>= \t]*BLOCO\b[ \t]*\d*|BLOCO(?:[ \t]*\d+(?=[ \t]*(?:[:)*.\-–—]|$))|[ \t]*(?=:|$)))[ \t]*[:\-–—.)*]*[ \t]*/im).slice(1);
+  /* o negrito em volta do rótulo sai junto; o negrito que abre o texto fica */
+  const LAB=/^\s*(?:#+\s*)?([*_]*)\s*(TEMPO|FALA|COLA|GANCHO|OLHAR|DICAS?|BANCA|QUEM|SLIDE)\s*(?:\1\s*:|:(?:\s*\1)?)\s*(.*)$/i;
   const ns=p.arq.slides?p.arq.slides.n:0,used=new Set(),bl=[];
   partes.forEach((raw,k)=>{
-    const lines=raw.replace(/^\s*[#*=\s]*(FIM|CONTINUA)\b[\s\S]*$/im,'').split('\n');
+    const lines=raw.slice(0,ondeMarca(raw,'FIM|CONTINUA')).split('\n');
     const titulo=lines.shift().replace(/[*#=]/g,'').trim()||`Bloco ${k+1}`;
     const c={};let cur=null;
-    for(const l of lines){const m=l.match(LAB);if(m){cur=m[1].toUpperCase().replace(/^DICA$/,'DICAS');c[cur]=c[cur]||[];if(m[2].trim())c[cur].push(m[2].trim());continue}if(cur&&l.trim())c[cur].push(l.trim())}
-    const j=x=>(c[x]||[]).join('\n').trim(),lista=x=>(c[x]||[]).map(y=>y.replace(/^\s*[-•*]\s*/,'').trim()).filter(Boolean);
+    for(const l of lines){const m=l.match(LAB);if(m){cur=m[2].toUpperCase().replace(/^DICA$/,'DICAS');c[cur]=c[cur]||[];if(m[3].trim())c[cur].push(m[3].trim());continue}if(cur&&l.trim())c[cur].push(l.trim())}
+    const j=x=>(c[x]||[]).join('\n').trim(),lista=x=>(c[x]||[]).map(y=>y.replace(/^\s*(?:[-•]\s*|\*\s+)/,'').trim()).filter(Boolean); /* tira o marcador de lista, não o negrito */
     const fala=(c.FALA||[]).join('\n\n').trim();if(!fala)return;
     let visual=null;const ol=j('OLHAR')||j('SLIDE'),sm=ol.match(/slide\s*(\d+)/i)||ol.match(/^\s*(\d+)\s*$/);
     if(sm&&+sm[1]>=1&&(!ns||+sm[1]<=ns)&&ns)visual={tipo:'slide',n:+sm[1]};
     else if(ol&&!/^nada/i.test(ol)&&!sm)visual=ligarPoster(p,ol.replace(/^p[oô]ster\s*:?\s*/i,''),ol,used)||ligarPoster(p,titulo,fala,used);
-    const banca=lista('BANCA').map(q=>{const m=q.match(/^\*?([^*]*?\?)\*?\s*(?:→|->|:|—|–)?\s*([\s\S]*)$/);return m?`- *${m[1].trim()}* → ${m[2].trim()}`:'- '+q}).join('\n');
+    const banca=lista('BANCA').map(q=>{const m=q.match(/^\**\s*([^*]*?\?)\s*\**\s*(?:→|->|:|—|–)?\s*([\s\S]*)$/);return m?`- *${m[1].trim()}* → ${m[2].trim()}`:'- '+q}).join('\n');
     const quem=j('QUEM');
     bl.push({b:mkBlock({titulo:quem?`${titulo} · ${quem}`:titulo,fala,cola:lista('COLA').length?lista('COLA'):autoCola(fala),gancho:j('GANCHO').replace(/^"|"$/g,''),dicas:lista('DICAS').join('\n'),banca,visual}),ok:!!(c.BANCA&&c.BANCA.length)})});
   if(!bl.length)return null;
@@ -818,7 +986,7 @@ function lerResposta(txt){
   else s=a2>=0&&a2<a&&/^\[\s*$/.test(s.slice(a2,a))?'{"blocos":'+s.slice(a2,s.lastIndexOf(']')+1)+'}':s.slice(a,b+1);
   let j;try{j=JSON.parse(s)}catch(e){try{j=JSON.parse(s.replace(/,\s*([}\]])/g,'$1'))}catch(e2){throw new Error('A resposta não veio no formato do Palco. Copie o pedido de novo (ele mudou) e cole a resposta inteira, usando o botão “Copiar código” da IA.')}}
   if(Array.isArray(j))j={blocos:j};
-  if(!j||!Array.isArray(j.blocos||j.blocks)||!(j.blocos||j.blocks).length)throw new Error('Não achei a lista "blocos" no JSON. Se veio de uma IA, peça de novo com o pedido do Palco.');
+  if(!j||!Array.isArray(j.blocos||j.blocks)||!(j.blocos||j.blocks).length)throw new Error('Não achei os blocos da fala. Se veio de uma IA, peça de novo com o pedido do Palco.');
   return j}
 let SAMPLE=null; /* Claude dentro do artifact: só existe para quem tem acesso; fora do claude.ai fica null */
 (async()=>{try{if(window.claude&&typeof window.claude.use==='function'){const s=await window.claude.use('sample');if(s)SAMPLE=s}}catch(e){}})();
@@ -837,7 +1005,7 @@ async function pdfImages(file,{max=80,width=1280,onp,txt}={}){
   for(let i=1;i<=n;i++){const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:width/v0.width});
     const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
     await pg.render({canvasContext:x,viewport:vp}).promise;let tx='',tit='',corpo='';if(txt){try{const it=(await pg.getTextContent()).items.filter(q=>q.str.trim()),sz=q=>Math.hypot(q.transform[2],q.transform[3]),mx=Math.max(0,...it.map(sz));
-      tit=it.filter(q=>sz(q)>=mx*.9).map(q=>q.str).join(' ').replace(/\s+/g,' ').trim();corpo=it.filter(q=>sz(q)<mx*.9).map(q=>q.str+(q.hasEOL?'\n':' ')).join('').replace(/[ \t]+/g,' ').trim();tx=(tit+' '+corpo).replace(/\s+/g,' ').slice(0,400)}catch(e){}}out.push({blob:await new Promise(r=>c.toBlob(r,'image/jpeg',.84)),w:c.width,h:c.height,txt:tx,tit,corpo});onp&&onp(i,n);pg.cleanup()}
+      tit=it.filter(q=>sz(q)>=mx*.9).map(q=>q.str).join(' ').replace(/\s+/g,' ').trim();corpo=it.filter(q=>sz(q)<mx*.9).map(q=>q.str+(q.hasEOL?'\n':' ')).join('').replace(/[ \t]+/g,' ').trim();tx=corta((tit+' '+corpo).replace(/\s+/g,' '),400)}catch(e){}}out.push({blob:await new Promise(r=>c.toBlob(r,'image/jpeg',.84)),w:c.width,h:c.height,txt:tx,tit,corpo});onp&&onp(i,n);pg.cleanup()}
   return{imgs:out,total:pdf.numPages}}
 async function pdfText(file){const pdf=await pdfOpen(file);let t=[];for(let i=1;i<=pdf.numPages;i++){const c=await(await pdf.getPage(i)).getTextContent();t.push(c.items.map(x=>x.str).join(' ').replace(/\s+/g,' ').trim())}return t.filter(Boolean).join('\n\n')}
 async function pptxBlocks(file){
@@ -857,14 +1025,18 @@ async function pptxBlocks(file){
   if(!out.length)throw new Error('Não achei slides neste PowerPoint.');return out}
 
 /* ========= importação: ações ========= */
+/* o seletor do Android filtra por tipo (MIME): vão junto das extensões */
+const TIPO_ARQ={docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',pdf:'application/pdf',txt:'text/plain',md:'text/markdown,text/x-markdown',markdown:'text/markdown',json:'application/json'};
+const aceita=acc=>[...new Set(acc.split(',').flatMap(x=>[x,...((TIPO_ARQ[x.slice(1)]||'').split(',').filter(Boolean))]))].join(',');
 const KINDS={
  trabalho:{t:'Trabalho escrito',d:'Word, PDF ou texto. Fica na aba Apoio, com busca',acc:'.docx,.pdf,.txt,.md',ic:'book',c:'sky'},
  slides:{t:'Slides',d:'PDF (exporte do PowerPoint ou Google Slides) ou imagens',acc:'.pdf,image/*',ic:'slides',c:'purple',multi:true},
  poster:{t:'Banner ou pôster',d:'Imagem ou PDF. Depois você marca cada trecho na fala',acc:'.pdf,image/*',ic:'poster',c:'neon'},
- roteiro:{t:'Já tenho o roteiro pronto',d:'Só se você já escreveu sua fala: JSON do Palco, Markdown, Word ou PowerPoint (usa as anotações)',acc:'.json,.md,.markdown,.txt,.docx,.pptx',ic:'doc',c:'blue'}};
+ roteiro:{t:'Já tenho o roteiro pronto',d:'Só se você já escreveu sua fala: cópia guardada no Palco, texto, Word ou PowerPoint (usa as anotações)',acc:'.json,.md,.markdown,.txt,.docx,.pptx',ic:'doc',c:'blue'}};
 const BG={blue:'var(--blue)',purple:'var(--purple)',neon:'var(--green)',sky:'var(--yellow)'},FG={neon:'var(--ink)',sky:'var(--ink)'};
-function pickFile(kind){const f=$('#fin');f.value='';f.accept=KINDS[kind].acc;f.multiple=!!KINDS[kind].multi;f.onchange=()=>{if(f.files.length)runImport(kind,[...f.files])};f.click()}
-const ext=f=>(f.name.split('.').pop()||'').toLowerCase();
+function pickFile(kind){const f=$('#fin');f.value='';f.accept=aceita(KINDS[kind].acc);f.multiple=!!KINDS[kind].multi;f.onchange=()=>{if(f.files.length)runImport(kind,[...f.files])};f.click()}
+/* alguns seletores do Android entregam o nome sem extensão: o tipo do arquivo resolve */
+const ext=f=>{const e=f.name.includes('.')?f.name.split('.').pop().toLowerCase():'';return e||Object.keys(TIPO_ARQ).find(k=>f.type&&TIPO_ARQ[k].split(',').includes(f.type))||''};
 function busy(msg){const l=$('#layer');l.innerHTML=`<div class="scrim" style="align-items:center"><div class="sheet" style="border-radius:24px;max-width:340px;text-align:center"><div style="width:90px;margin:0 auto">${MASCOT}</div><h2 id="bz">${esc(msg)}</h2><p class="help">Tudo é lido aqui no seu aparelho.</p></div></div>`;return t=>{const e=$('#bz');if(e)e.textContent=t}}
 function closeLayer(){$('#layer').innerHTML=''}
 async function runImport(kind,files){
@@ -873,18 +1045,18 @@ async function runImport(kind,files){
     const f=files[0],e=ext(f);
     if(kind==='roteiro'){
       let r;
-      if(e==='json'){r=jsonToProj(lerResposta(await f.text()),p)}
+      if(e==='json'){try{r=jsonToProj(lerResposta(await f.text()),p)}catch(x){throw new Error('Esta cópia do roteiro está incompleta ou não é do Palco.')}}
       else if(e==='pptx'){r={blocos:await pptxBlocks(f),apoio:'',nome:f.name.replace(/\.pptx$/i,'')}}
       else{const t=e==='docx'?await docxMd(f):await f.text();
-        if(ehTrabalho(t)){window.__rt={p,f,t};return layer(`<h2>Este arquivo parece o trabalho</h2><p class="help"><b>${esc(f.name)}</b> não tem cara de roteiro pronto. Como usar?</p><div style="margin-top:12px">${opt('rt_trabalho','var(--green)','var(--ink)','check','É o trabalho: montar a fala','O Palco acha o tema, organiza a estrutura e ajusta ao seu tempo.')}${opt('rt_pronto','var(--blue)','#fff','doc','Já é o roteiro: usar como está','Cada título vira um bloco, com o texto inteiro.')}</div><button class="btn w" data-act="closelayer">Cancelar</button>`)}
+        if(ehTrabalho(t)){window.__rt={p,f,t};return layer(`<h2>Este arquivo parece o trabalho</h2><p class="help"><b>${esc(f.name)}</b> não tem cara de roteiro pronto. Como usar?</p><div style="margin-top:12px">${opt('rt_trabalho','var(--green)','var(--ink)','check','É o trabalho: montar a fala','O Palco acha o tema, organiza a estrutura e ajusta ao seu tempo.')}${opt('rt_pronto','var(--blue)','var(--on)','doc','Já é o roteiro: usar como está','Cada título vira um bloco, com o texto inteiro.')}</div><button class="btn w" data-act="closelayer">Cancelar</button>`)}
         return roteiroPronto(p,f.name,t)}
       return entrarRoteiro(p,r,f.name)}
     if(kind==='slides'){
       let imgs=[],total=0;
       if(e==='pdf'){const r=await pdfImages(f,{txt:true,onp:(i,n)=>set(`Página ${i} de ${n}…`)});imgs=r.imgs;total=r.total}
       else{files.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));for(const [i,fl] of files.entries()){set(`Imagem ${i+1} de ${files.length}…`);imgs.push({blob:await resizeImg(fl,1280)})}total=imgs.length}
-      for(const k of await DB.keys('f'))if(String(k).startsWith(p.id+':s:')){dropUrl(k);await DB.del('f',k)}
-      for(const [i,im] of imgs.entries())await DB.put('f',`${p.id}:s:${i+1}`,im.blob);
+      for(const k of await DB.keys('f'))if(String(k).startsWith(p.id+':s:')||String(k).startsWith(p.id+':t:')){dropUrl(k);await DB.del('f',k)}
+      for(const [i,im] of imgs.entries()){await DB.put('f',`${p.id}:s:${i+1}`,im.blob);await DB.put('f',`${p.id}:t:${i+1}`,await resizeImg(im.blob,360))}
       p.arq.slides={n:imgs.length,nome:files.length>1?files.length+' imagens':f.name,txt:imgs.map(x=>x.txt||'')};
       p.slidesMd=imgs.some(x=>x.txt)?imgs.map((x,i)=>`## ${x.tit||'Slide '+(i+1)}\n${x.corpo||x.tit+'.'}`).join('\n\n'):'';await save(p);closeLayer();
       if(total>imgs.length)toast(`Importei ${imgs.length} de ${total} páginas (limite do app).`);return proximo(p)}
@@ -900,14 +1072,14 @@ async function runImport(kind,files){
       if(!t.trim())throw new Error('Não achei texto neste arquivo. Se for um PDF escaneado, use a versão em Word.');
       await guardarTrabalho(p,f,t);closeLayer();
       return proximo(p)}
-  }catch(err){closeLayer();const m=(err&&err.message)||'erro';toast('Não consegui importar: '+(m.length>120?m.slice(0,120)+'…':m),7000)}
+  }catch(err){closeLayer();const m=(err&&err.message)||'erro';toast('Não consegui importar: '+corta(m,120),7000)}
 }
 function entrarRoteiro(p,r,name){closeLayer();const n=treinarRoteiro(r.blocos,p);if(n)r.msg=`Completei ${n} campos vazios com dicas de treinador. O que você escreveu ficou igual.`;
   if(n||p.cfg)r.msg=`${r.msg?r.msg+' ':''}Cerca de ${fmt(tempoDe(r.blocos))} de fala${p.cfg?` para ${cfgOf(p).min} min`:''}.`;
   if(p.blocos.some(b=>b.fala))return askReplace(p,r,name);return applyRoteiro(p,r,name)}
 function roteiroPronto(p,name,t){const bl=mdToBlocks(t);if(!bl.length){closeLayer();return toast('Não achei blocos neste texto. Use títulos (## Título) para separar cada parte da fala.',7000)}return entrarRoteiro(p,{blocos:bl,apoio:''},name)}
 async function guardarTrabalho(p,f,t){p.apoio=t.replace(/\*\*/g,'').replace(/^#+\s*/gm,'');p.apoioMd=t;p.arq.trabalho={nome:f.name,chars:t.length};
-  const tema=temaDe(t);if(tema&&/^Nova apresentação/.test(p.nome))p.nome=tema.length>80?tema.slice(0,77).trim()+'…':tema;await save(p)}
+  const tema=temaDe(t);if(tema&&/^Nova apresentação/.test(p.nome))p.nome=corta(tema,78);await save(p)}
 async function resizeImg(file,max,wantDims){
   const bmp=await createImageBitmap(file).catch(()=>null);if(!bmp)throw new Error('Esse arquivo não parece ser uma imagem.');
   const s=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
@@ -918,8 +1090,8 @@ function askReplace(p,r,name){
   <div class="row" style="margin-top:16px"><button class="btn w" data-act="closelayer">Cancelar</button><button class="btn g w" data-act="doreplace">Substituir</button></div>`);
   window.__pend={p,r,name}}
 async function applyRoteiro(p,r,name){
-  if(r.poster_img){const b=await (await fetch(r.poster_img)).blob().catch(()=>null);if(b){const bm=await createImageBitmap(b).catch(()=>null);dropUrl(p.id+':poster');await DB.put('f',p.id+':poster',b);p.arq.poster={ar:bm?bm.height/bm.width:1.5,nome:'pôster do JSON'}}}
-  p.blocos=r.blocos;if(r.apoio){p.apoio=r.apoio;p.apoioMd=r.apoio;p.arq.trabalho=p.arq.trabalho||{nome:'apoio do JSON',chars:r.apoio.length}}
+  if(r.poster_img){const b=await (await fetch(r.poster_img)).blob().catch(()=>null);if(b){const bm=await createImageBitmap(b).catch(()=>null);dropUrl(p.id+':poster');await DB.put('f',p.id+':poster',b);p.arq.poster={ar:bm?bm.height/bm.width:1.5,nome:'pôster da cópia'}}}
+  p.blocos=r.blocos;if(r.apoio){p.apoio=r.apoio;p.apoioMd=r.apoio;p.arq.trabalho=p.arq.trabalho||{nome:'apoio da cópia',chars:r.apoio.length}}
   if(r.nome&&/^Nova apresentação/.test(p.nome))p.nome=r.nome;
   p.arq.roteiro={nome:name,n:r.blocos.length};await save(p);if(r.msg){p.aviso=r.msg;await save(p);S.view.tab='trilha';render();return toast(`${r.blocos.length} blocos prontos.`)}
   const hasS=p.arq.slides;r.blocos.forEach(b=>{if(!b.visual&&!hasS)return});
@@ -932,6 +1104,13 @@ function render(){
   const v=S.view;
   if(v.name==='home')app.innerHTML=homeHTML();else app.innerHTML=projHTML(getP(v.id));
   hydrate(app);window.scrollTo(0,0)}
+/* paletas: a escolha fica no aparelho, como o tema claro ou escuro. A cor da barra do sistema acompanha */
+const PALETAS=[['palco','Palco','#1d3f6d','#dbee00'],['cobalto','Cobalto','#1b44d6','#b8f000'],['grafite','Grafite','#1a43bd','#4be32a'],['ultravioleta','Ultravioleta','#3b24c4','#d4f500']];
+const paletaAtual=()=>document.documentElement.dataset.palette||'palco';
+function usaPaleta(k){const r=document.documentElement;if(k!=='palco'&&PALETAS.some(x=>x[0]===k))r.dataset.palette=k;else delete r.dataset.palette;
+  let m=document.querySelector('meta[name=theme-color]');if(!m){m=document.createElement('meta');m.name='theme-color';document.head.appendChild(m)}
+  m.content=getComputedStyle(r).getPropertyValue('--ink').trim()}
+const paletasHTML=()=>`<div class="paletas" role="group" aria-label="Cores do app"><b>Cores do app</b><div>${PALETAS.map(([k,n,a,b])=>`<button type="button" class="pal" data-act="paleta" data-k="${k}" aria-pressed="${paletaAtual()===k}"><i aria-hidden="true"><s style="background:${a}"></s><s style="background:${b}"></s></i><span>${n}</span></button>`).join('')}</div></div>`;
 function homeHTML(){
   const hasDemo=S.projs.some(p=>p.demo);
   return `<div class="top"><span class="brand">palco</span><span class="sp"></span><button class="ibtn" data-act="theme" aria-label="Alternar tema claro e escuro">${ico('moon')}</button></div>
@@ -939,17 +1118,19 @@ function homeHTML(){
   <div style="margin:16px 0">${S.projs.length?S.projs.slice().sort((a,b)=>b.criado-a.criado).map((p,i)=>pcard(p,i)).join(''):`<div class="empty" style="color:var(--mute)">${MASCOT}<h2 style="color:var(--head)">Vamos subir ao palco?</h2><p>Crie sua primeira apresentação ou veja um exemplo pronto.</p></div>`}</div>
   <button class="btn g w" data-act="new">${ico('plus')} Nova apresentação</button>
   ${hasDemo?'':'<button class="btn w" style="margin-top:12px" data-act="demo">Ver um exemplo pronto</button>'}
-  ${INSTALADO&&DB.ok?'':`<div class="hint">${INSTALADO?'':'<b>No iPhone:</b> toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b> para abrir o Palco como app. '}${DB.ok?'':'<br><b>Atenção:</b> o armazenamento do navegador está bloqueado. Nada será guardado depois de fechar.'}</div>`}`}
+  ${INSTALADO&&DB.ok?'':`<div class="hint">${INSTALADO?'':'<b>No iPhone:</b> toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b> para abrir o Palco como app. '}${DB.ok?'':'<br><b>Atenção:</b> o armazenamento do navegador está bloqueado. Nada será guardado depois de fechar.'}</div>`}${paletasHTML()}`}
 function pcard(p,i){
   const n=p.blocos.length,d=p.blocos.filter(b=>b.feito).length,pct=n?Math.round(d/n*100):0;
   const tags=[p.arq.roteiro||p.blocos.length?'<span class="tag b">Roteiro</span>':'',p.arq.slides?`<span class="tag p">${p.arq.slides.n} slides</span>`:'',p.arq.poster?'<span class="tag y">Pôster</span>':'',p.arq.trabalho?'<span class="tag g">Trabalho</span>':'',p.demo?'<span class="tag x">Exemplo</span>':''].join('');
   return `<div class="pwrap" style="--i:${i||0}"><button class="pcard" data-act="open" data-id="${p.id}"><h3>${esc(p.nome)}</h3><p class="mute small" style="margin:2px 0 10px">${n?`${n} blocos · ${d} ensaiados`:'Sem roteiro ainda'}</p><div class="bar"><i style="width:${pct}%"></i></div><div class="tags">${tags||'<span class="tag x">Vazia</span>'}</div></button><button class="ibtn pdel" data-act="delproj" data-id="${p.id}" aria-label="Apagar ${esc(p.nome)}">${ico('trash')}</button></div>`}
+/* uma linha fixa por aba: para que serve e como aproveitar */
+const ABA={trilha:'Sua fala em blocos, na ordem. Ensaie um por vez e ajuste em Editar o que soar estranho.',arq:'O material da apresentação. Envie o que tiver: com mais material, a fala e as imagens saem melhores.',apoio:'Seu trabalho escrito para consulta. Busque uma palavra e releia o trecho antes de responder.'};
 function projHTML(p){
   if(!p){S.view={name:'home'};return homeHTML()}
   const t=S.view.tab||'trilha';
   const seg=['trilha:Trilha','arq:Arquivos','apoio:Apoio'].map(x=>{const[k,l]=x.split(':');return`<button data-act="tab" data-t="${k}" aria-selected="${t===k}">${l}</button>`}).join('');
   return `<div class="top"><button class="back" data-act="home" aria-label="Voltar">${ico('back')}</button><div style="min-width:0"><h1 class="t" style="font-size:22px;overflow-wrap:anywhere">${esc(p.nome)}</h1></div></div><div class="seg" role="tablist">${seg}</div>`+
-   dica(p,t)+(t==='trilha'?trilha(p):t==='arq'?arquivos(p):apoio(p))}
+   `<p class="help abahelp">${ABA[t]}</p>`+dica(p,t)+(t==='trilha'?trilha(p):t==='arq'?arquivos(p):apoio(p))}
 /* uma dica curta por aba: o próximo passo conforme o objetivo e o que já existe. Fechada, não volta (p.dicas) */
 function proxDica(p,t){
   const img=p.arq.slides||p.arq.poster,obj=p.obj||'criar',n=p.blocos.length,solto=p.blocos.some(b=>!b.visual);
@@ -973,14 +1154,35 @@ function trilha(p){
   const total=p.blocos.reduce((a,b)=>a+secs(b)[0],0);
   return `<div class="card row" style="margin-bottom:8px"><div style="flex:1"><b style="color:var(--head)">${p.blocos.length} blocos · cerca de ${fmt(total)}</b><div class="small mute">Estimativa por palavras (120 por minuto). Ensaie para medir de verdade.</div>${p.aviso?`<div class="notice" style="margin:8px 0 0;display:flex;gap:8px;align-items:flex-start"><span style="flex:1">${esc(p.aviso)}</span><button class="ibtn" style="width:32px;height:32px;flex:none" data-act="aviso_ok" aria-label="Fechar aviso">${ico('x')}</button></div>`:''}</div></div>
   <div class="path">${p.blocos.map((b,i)=>{const cls=b.feito?'done':i===nx?'next':'';const s=secs(b);
-   return `<div class="step" style="position:relative;--o:${off[i%8]/56};--i:${i}"><button class="node ${cls}" data-act="present" data-i="${i}" aria-label="Ensaiar: ${esc(b.titulo)}">${b.feito?ico('check'):i+1}${b.visual?`<span class="pin" title="Tem slide ou pôster">${ico('eye').replace('class="ic "','class="ic" style="width:13px;height:13px;color:#fff"')}</span>`:''}</button><div class="slab"><b>${esc(b.titulo)}</b><small>${fmt(s[0])}${b.visual?' · '+(b.visual.tipo==='slide'?'slide '+b.visual.n:'pôster'):''}</small><br><button class="ed" data-act="edit" data-i="${i}">Editar</button></div></div>`}).join('')}</div>
+   const al=alertas(b).length;
+   return `<div class="step" style="position:relative;--o:${off[i%8]/56};--i:${i}"><button class="node ${cls}" data-act="present" data-i="${i}" aria-label="Ensaiar: ${esc(b.titulo)}">${b.feito?ico('check'):i+1}${b.visual?`<span class="pin" title="Tem slide ou pôster">${ico('eye').replace('class="ic "','class="ic" style="width:13px;height:13px;color:#fff"')}</span>`:''}</button><div class="slab"><b>${esc(b.titulo)}</b><small>${fmt(s[0])}${b.visual?' · '+(b.visual.tipo==='slide'?'slide '+b.visual.n:'pôster'):''}</small>${al?` <span class="al">${al} ${al>1?'alertas':'alerta'}</span>`:''}<br><button class="ed" data-act="edit" data-i="${i}">Editar</button></div></div>`}).join('')}</div>
   <div class="row" style="gap:10px"><button class="btn w" data-act="addblock">${ico('plus')} Bloco</button><button class="btn g w" data-act="present" data-i="${nx<0?0:nx}">${nx<0?'Ensaiar de novo':nx===0?'Começar':'Continuar'}</button></div>`}
+/* exemplo visual: o que se escreve e onde cada parte aparece no ensaio. As telas saem do mesmo leitor do app. */
+const EXEMPLO=[['t','## A horta da escola'],['f','Bom dia. [PAUSA] Nosso pátio tem **pouco verde**.'],['c','Cola:'],['c','- pátio sem verde'],['d','Dicas:'],['d','Olhe para o público.'],['b','Banca:'],['b','- *Quem cuida?* → Cada turma.'],['t','## Como cuidar'],['f','Cada turma rega o seu canteiro.']];
+function exemploHTML(){
+  const b=mdToBlocks(EXEMPLO.map(x=>x[1]).join('\n'))[0],marca=t=>esc(t).replace(/\[PAUSA\]/g,'<span class="mk mk-pausa">[PAUSA]</span>');
+  const tela=(k,nome,html)=>`<div class="ex-tela ex-${k}"><h3>Tela ${nome}</h3>${html}</div>`;
+  return `<details class="exemplo"><summary>Como o app entende seu roteiro</summary>
+  <p class="help">Vale quando você escreve a fala num editor de texto, como o Word ou o bloco de notas, e envia em <b>Já tenho o roteiro pronto</b>. Cada cor vai para um lugar.</p>
+  <p class="ex-rot">Você escreve (exemplo inventado)</p><div class="ex-escrito">${EXEMPLO.map(([k,t])=>`<div class="ex-linha ex-${k}">${marca(t)}</div>`).join('')}</div>
+  <p class="ex-rot">No ensaio de “${esc(b.titulo)}” aparece</p>
+  ${tela('f','Fala',fala(b.fala))}${tela('c','Cola',`<ul>${b.cola.map(x=>`<li>${inline(x)}</li>`).join('')}</ul>`)}${tela('d','Dicas',md(b.dicas))}${tela('b','Banca',banca(b.banca))}
+  <p class="help"><b>## Título</b> começa um bloco novo (use pelo menos dois títulos). <b>[PAUSA]</b> marca onde respirar. <b>[OLHAR: pôster]</b> e <b>[GESTO: apontar]</b> lembram o movimento. Sem a parte <b>Cola:</b>, o Palco tira os lembretes da fala.</p></details>`}
 function arquivos(p){
   const st={roteiro:p.blocos.length?`${p.blocos.length} blocos`:'',slides:p.arq.slides?`${p.arq.slides.n} slides · ${p.arq.slides.nome}`:'',poster:p.arq.poster?p.arq.poster.nome:'',trabalho:p.arq.trabalho?`${p.arq.trabalho.nome}`:''};
-  return Object.entries(KINDS).map(([k,v])=>`<button class="src" data-act="import" data-k="${k}"><span class="bub" style="background:${BG[v.c]};color:${FG[v.c]||'#fff'}">${ico(v.ic)}</span><span style="min-width:0"><b>${v.t} ${st[k]?'<span class="ok">✓</span>':''}</b><span>${esc(st[k]||v.d)}</span></span></button>`).join('')+
+  const cartao=(k,v)=>`<button class="src" data-act="import" data-k="${k}"><span class="bub" style="background:${BG[v.c]};color:${FG[v.c]||'var(--on)'}">${ico(v.ic)}</span><span style="min-width:0"><b>${v.t} ${st[k]?'<span class="ok">✓</span>':''}</b><span>${esc(st[k]||v.d)}</span></span></button>`;
+  return Object.entries(KINDS).map(([k,v])=>k!=='roteiro'&&p.arq[k]?`<div class="comver">${cartao(k,v)}<button class="btn sm" data-act="ver" data-k="${k}" aria-label="Ver ${v.t.toLowerCase()}">Ver</button></div>`:cartao(k,v)).join('')+
   (fontes(p).length?`<button class="btn g w" data-act="gen" style="margin-bottom:6px">${p.blocos.some(b=>b.fala)?'Seguir com o planejamento':'Montar o roteiro'}</button><p class="help" style="margin:0 0 8px">Com o que você subiu: ${esc(fontes(p).join(', '))}.</p>`:`<p class="help">Suba <b>qualquer arquivo</b> e o Palco monta fala, cola, dicas e banca.</p>`)+
-  `<div class="hint">Cada título (<b>## Título</b>) do roteiro vira um bloco. Escreva <b>Dicas:</b> e <b>Banca:</b> numa linha para separar essas partes. Marque <b>[PAUSA]</b>, <b>[GESTO: …]</b> e <b>[OLHAR: …]</b>, e use <b>✂ trecho ⟧</b> para o que pode cortar.</div>
-  <div class="row" style="margin-top:8px"><button class="btn w sm" data-act="copyjson">Copiar roteiro (JSON)</button></div>`}
+  exemploHTML()+
+  `<div class="row" style="margin-top:8px"><button class="btn w sm" data-act="copyjson">Guardar cópia do roteiro</button></div><p class="help">A cópia serve para abrir este roteiro de novo ou em outro aparelho.</p>`}
+/* conferir o que foi enviado, sem trocar o arquivo (trocar continua sendo um toque no cartão) */
+function verSheet(k){
+  const p=getP(S.view.id);if(!p||!p.arq[k])return;
+  const fechar='<button class="btn w" style="margin-top:12px" data-act="closelayer">Fechar</button>';
+  if(k==='poster')return zoomLayer('Banner ou pôster',p.id+':poster','',fechar);
+  if(k==='slides'){layer(`<h2>Slides</h2><p class="help">Toque em um slide para ampliar.</p><div class="grid3" id="ver_g">${Array.from({length:p.arq.slides.n},(_,i)=>`<button type="button" data-act="verslide" data-n="${i+1}" aria-label="Ampliar slide ${i+1}">${mini(p,i+1)}<b>${i+1}</b></button>`).join('')}</div>${fechar}`);return hydrate($('#layer'))}
+  const ps=String(p.apoio||'').split(/\n+/).map(s=>s.trim()).filter(Boolean),ini=[];let n=0;for(const t of ps){if(n>=1200)break;ini.push(corta(t,1200-n));n+=t.length}
+  layer(`<h2 style="overflow-wrap:anywhere">${esc(p.arq.trabalho.nome)}</h2><p class="help">Começo do texto lido.</p><div class="apoio" id="ver_t" style="margin-top:10px;overflow-wrap:anywhere">${ini.map(t=>`<p>${esc(t)}</p>`).join('')}</div><button class="btn g w" data-act="ver_apoio">Abrir na aba Apoio</button>${fechar}`)}
 function apoio(p){
   if(!p.apoio)return `<div class="empty">${MASCOT}<h2>Sem trabalho escrito</h2><p class="mute">Suba o Word ou PDF para consultar e buscar trechos na hora da pergunta.</p><button class="btn g" data-act="import" data-k="trabalho" style="margin-top:12px">Subir trabalho</button></div>`;
   return `<button class="btn w sm" data-act="gen" style="margin-bottom:12px">Montar o roteiro</button><input class="search" id="q" type="search" placeholder="Buscar no trabalho (ex.: custo, método)" autocomplete="off"><div id="apo" class="apoio">${apoioList(p,'')}</div>`}
@@ -996,23 +1198,39 @@ const opt=(act,bg,fg,ic,t,d)=>{const[a,k]=act.split(':');return `<button class="
 function cfgHTML(p){const c=cfgOf(p);
   return `<div class="cfg"><label class="fld"><span>Tipo</span><select id="c_tipo">${[['banca','Banca'],['feira','Feira com banner'],['aula','Seminário'],['pitch','Pitch'],['vendas','Vendas'],['reuniao','Reunião']].map(([k,l])=>`<option value="${k}"${c.tipo===k?' selected':''}>${l}</option>`).join('')}</select></label><label class="fld"><span>Minutos</span><input id="c_min" type="number" inputmode="numeric" min="1" max="60" value="${c.min}"></label><label class="fld"><span>Pessoas</span><input id="c_pes" type="number" inputmode="numeric" min="1" max="8" value="${c.pessoas}"></label></div><label class="fld"><span>Quem vai ouvir (opcional)</span><input id="g_publico" maxlength="120" placeholder="Ex.: banca de professores" value="${esc(guiaDe(p).publico)}"></label><label class="fld"><span>O que devem lembrar (opcional)</span><input id="g_objetivo" maxlength="160" placeholder="Ex.: o conflito se resolve com conversa" value="${esc(guiaDe(p).objetivo)}"></label>`}
 function proximo(p){S.view.tab='trilha';render();genSheet()}
+const optGuia=()=>opt('gen_guia','var(--yellow)','var(--ink)','book','Montar com as minhas ideias, sem IA','Você responde perguntas curtas e liga as ideias; o Palco monta os blocos pelo tempo.');
+function guiaSheet(){
+  const p=getP(S.view.id);if(!p)return;const g=guiaDe(p),c=cfgOf(p);
+  const campo=(id,rot,v,ph)=>`<label class="fld"><span>${rot}</span><input id="${id}" maxlength="220" placeholder="${ph}" value="${esc(v||'')}" autocomplete="off"></label>`;
+  const ideia=i=>`<div class="ideia">${campo('g_ideias_'+i,`Ideia ${i+1}`,g.ideias[i],['Ex.: o pátio não tem verde','Ex.: um canteiro por turma','Ex.: o custo é baixo'][i])}${campo('g_comparacoes_'+i,`Comparação do dia a dia para a ideia ${i+1}`,g.comparacoes[i],'Ex.: é como regar planta')}</div>`;
+  const liga=i=>`<div>${campo('g_ligacoes_'+i,`3. Como a ideia ${i+1} leva à ideia ${i+2}?`,g.ligacoes[i],'Por isso… ou Só que…')}<div class="comeco"><button class="btn sm" data-act="comeco" data-i="${i}" data-t="Por isso, ">Por isso</button><button class="btn sm" data-act="comeco" data-i="${i}" data-t="Só que ">Só que</button></div></div>`;
+  layer(`<h2>Suas ideias</h2><p class="help">Quem conecta as ideias é você. Preencha o que souber: o que ficar em branco o Palco não inventa. Tudo é salvo enquanto você digita.</p>
+  <label class="fld"><span>Minutos de fala</span><input id="c_min" type="number" inputmode="numeric" min="1" max="60" value="${c.min}"></label>
+  ${campo('g_objetivo','1. Em uma frase simples, o que o público deve lembrar?',g.objetivo,'Ex.: cabe uma horta aqui')}
+  <p class="help" style="margin-top:14px">2. Quais são as ideias que sustentam isso? Até 3, cada uma com uma comparação do dia a dia (4).</p>
+  ${ideia(0)}${liga(0)}${ideia(1)}${liga(1)}${ideia(2)}
+  ${campo('g_abertura','5. Que pergunta, cena ou dado abre a fala?',g.abertura,'Ex.: quem já plantou algo?')}
+  ${campo('g_resposta','Como o final responde a essa abertura?',g.resposta,'Ex.: agora dá para plantar')}
+  <button class="btn g w" data-act="gen_guiado" style="margin-top:16px">Montar com minhas ideias</button>
+  <button class="btn w" data-act="gen_pular" style="margin-top:10px">Pular</button>
+  <p class="help">${docDoGuia(p)?'Pular monta o rascunho direto do que você subiu, sem estas respostas.':'Pular fecha as perguntas. O que você digitou fica salvo.'}</p>`)}
 function genSheet(){
   const p=getP(S.view.id);if(!p)return;
   const tem=p.blocos.some(b=>b.fala),lig=tem&&p.blocos.some(b=>!b.visual)&&((p.arq.slides&&(p.arq.slides.txt||[]).some(Boolean))||(p.arq.poster&&(p.arq.poster.secs||[]).length));
-  const seguir=tem?`<p class="notice" style="margin-top:10px">Você já tem <b>${p.blocos.length} blocos</b>. Pode seguir com eles ou montar de novo.</p>`+opt('irtrilha','var(--blue)','#fff','eye','Seguir com o roteiro atual','Ir para a trilha e ensaiar.')+(lig?opt('gen_ligar','var(--purple)','#fff','slides','Ligar os blocos aos slides e ao pôster','Cada bloco passa a mostrar o slide ou o trecho que combina com ele.'):'')+(!p.blocos.some(b=>!b.cola.length||!b.gancho||!b.dicas||!b.banca)?'':opt('gen_completar','var(--green)','var(--ink)','check','Completar com treinador','Preenche só os campos vazios (cola, dicas, banca, ligações). O que você escreveu fica igual.')):'';
-  if(!fontes(p).length)return layer(`<h2>Montar o roteiro</h2><p class="help">Suba pelo menos um arquivo: trabalho escrito, banner, slides ou um roteiro pronto. O Palco monta a partir do que tiver.</p><div style="margin-top:12px">${Object.entries(KINDS).map(([k,v])=>opt('import:'+k,BG[v.c],FG[v.c]||'#fff',v.ic,v.t,v.d)).join('')}</div><button class="btn w" data-act="closelayer">Fechar</button>`);
+  const seguir=tem?`<p class="notice" style="margin-top:10px">Você já tem <b>${p.blocos.length} blocos</b>. Pode seguir com eles ou montar de novo.</p>`+opt('irtrilha','var(--blue)','var(--on)','eye','Seguir com o roteiro atual','Ir para a trilha e ensaiar.')+(lig?opt('gen_ligar','var(--purple)','var(--on)','slides','Ligar os blocos aos slides e ao pôster','Cada bloco passa a mostrar o slide ou o trecho que combina com ele.'):'')+(!p.blocos.some(b=>!b.cola.length||!b.gancho||!b.dicas||!b.banca)?'':opt('gen_completar','var(--green)','var(--ink)','check','Completar com treinador','Preenche só os campos vazios (cola, dicas, banca, ligações). O que você escreveu fica igual.')):'';
+  if(!fontes(p).length)return layer(`<h2>Montar o roteiro</h2><p class="help">Suba pelo menos um arquivo: trabalho escrito, banner, slides ou um roteiro pronto. O Palco monta a partir do que tiver.</p><div style="margin-top:12px">${optGuia()}${Object.entries(KINDS).map(([k,v])=>opt('import:'+k,BG[v.c],FG[v.c]||'var(--on)',v.ic,v.t,v.d)).join('')}</div><button class="btn w" data-act="closelayer">Fechar</button>`);
   const alvo=imgAlvo(p);
   if(!temFonte(p))return layer(`<h2>Montar o roteiro ${alvo==='banner'?'do banner':'dos slides'}</h2><p class="help">${alvo==='banner'?`O Palco lê o texto de <b>${esc(p.arq.poster.nome)}</b>. Cada título do banner vira um bloco, já ligado ao trecho do pôster.`:`Os slides são imagens: o Palco lê o texto de cada um. Cada slide vira um bloco, ligado a ele.`}</p>${cfgHTML(p)}<div style="margin-top:12px">`+
-   (SAMPLE?opt('gen_claude','var(--blue)','#fff','doc','Com o Claude, aqui dentro',`O Claude olha ${alvo==='banner'?'o banner':'os slides'} e escreve tudo. Usa a sua conta do Claude.`):'')+
+   (SAMPLE?opt('gen_claude','var(--blue)','var(--on)','doc','Com o Claude, aqui dentro',`O Claude olha ${alvo==='banner'?'o banner':'os slides'} e escreve tudo. Usa a sua conta do Claude.`):'')+
    opt('gen_ocr','var(--green)','var(--ink)','eye',`Ler ${alvo==='banner'?'o banner':'os slides'} e montar com treinador`,'Sem IA. Na primeira vez baixa cerca de 5 MB; depois você confere o texto lido.')+
-   opt('gen_ia_img','var(--purple)','#fff','list','Com uma IA grátis',`Copie o pedido, anexe ${alvo==='banner'?'a foto do banner':'os slides (PDF ou imagens)'} no ChatGPT, Gemini ou Claude e traga a resposta.`)+
+   opt('gen_ia_img','var(--purple)','var(--on)','list','Com uma IA grátis',`Copie o pedido, anexe ${alvo==='banner'?'a foto do banner':'os slides (PDF ou imagens)'} no ChatGPT, Gemini ou Claude e traga a resposta.`)+optGuia()+
    `</div><button class="btn w" data-act="closelayer">Cancelar</button>`);
   const de=fontes(p).filter(x=>x!=='roteiro'||!p.apoio&&!p.posterMd&&!p.slidesMd);
   const lg=idioma(fonteTxt(p)),fora=lg&&lg!=='pt'?`<p class="notice" style="margin-top:10px">Este arquivo parece estar em <b>${{en:'inglês',es:'espanhol'}[lg]}</b>. Use a <b>IA grátis</b>: ela entrega o roteiro em português, na mesma linha de raciocínio. O treinador sem IA só entende português.</p>`:'';
   layer(`<h2>Montar o roteiro</h2><p class="help">A partir de <b>${esc(de.join(', '))}</b>. Tudo fica editável depois.</p>${fora}${seguir}${cfgHTML(p)}<div style="margin-top:12px">`+
-   (SAMPLE?opt('gen_claude','var(--blue)','#fff','doc','Com o Claude, aqui dentro','Escreve fala, cola, dicas e banca. Usa a sua conta do Claude.'):'')+
-   opt('gen_ia','var(--purple)','#fff','list','Com uma IA grátis','Copie o pedido, cole no ChatGPT, Gemini ou Claude e traga a resposta.')+
-   opt('gen_local','var(--green)','var(--ink)','check',tem?'Montar de novo com treinador, sem IA':'Rascunho com treinador, sem IA','Na hora e sem internet. Frases do que você subiu, com abertura, ligações, dicas e banca.')+
+   (SAMPLE?opt('gen_claude','var(--blue)','var(--on)','doc','Com o Claude, aqui dentro','Escreve fala, cola, dicas e banca. Usa a sua conta do Claude.'):'')+
+   opt('gen_ia','var(--purple)','var(--on)','list','Com uma IA grátis','Copie o pedido, cole no ChatGPT, Gemini ou Claude e traga a resposta.')+
+   opt('gen_local','var(--green)','var(--ink)','check',tem?'Montar de novo com treinador, sem IA':'Rascunho com treinador, sem IA','Na hora e sem internet. Frases do que você subiu, com abertura, ligações, dicas e banca.')+optGuia()+
    `</div><button class="btn w" data-act="closelayer">Cancelar</button>`)}
 function ocrReview(bt){
   layer(`<h2>Confira o texto lido</h2><p class="help">O leitor pode errar letras. Corrija aqui antes de montar o roteiro. Linhas com <b>##</b> são os títulos: cada uma vira um bloco.</p>
@@ -1082,7 +1300,7 @@ function editBlock(i){
   const ns=p.arq.slides?p.arq.slides.n:0;
   layer(`<h2>Editar bloco ${i+1}</h2>
   <label class="fld"><span>Título</span><input id="e_t" value="${esc(b.titulo)}"></label>
-  <label class="fld"><span>Fala (fale olhando o público)</span><textarea id="e_f" rows="8">${esc(b.fala)}</textarea></label><p class="help">Linha em branco separa parágrafos. **negrito**, [PAUSA], [GESTO: apontar], [OLHAR: pôster], ✂ trecho ⟧ (corta no modo Enxuta).</p>
+  <label class="fld"><span>Fala (fale olhando o público)</span><textarea id="e_f" rows="8">${esc(b.fala)}</textarea></label><p class="help">Linha em branco separa parágrafos. **negrito**, [PAUSA], [GESTO: apontar], [OLHAR: pôster], ✂ trecho ⟧ (corta no modo Enxuta).</p><div id="e_al" aria-live="polite" data-i="${i}">${alertasHTML(b)}</div>
   <label class="fld"><span>Cola (um lembrete por linha, até 6 palavras)</span><textarea id="e_c" rows="5">${esc((b.cola||[]).join('\n'))}</textarea></label>
   <label class="fld"><span>Próxima frase (liga ao bloco seguinte)</span><input id="e_g" value="${esc(b.gancho)}"></label>
   <label class="fld"><span>Dicas de palco</span><textarea id="e_d" rows="3">${esc(b.dicas)}</textarea></label>
@@ -1094,7 +1312,7 @@ function editBlock(i){
   <div class="row" style="margin-top:18px;flex-wrap:wrap"><button class="btn sm" data-act="mv" data-i="${i}" data-d="-1" ${i?'':'disabled'}>Subir</button><button class="btn sm" data-act="mv" data-i="${i}" data-d="1" ${i<p.blocos.length-1?'':'disabled'}>Descer</button><button class="btn r sm" data-act="delblock" data-i="${i}">Excluir</button></div>
   <div class="row" style="margin-top:12px"><button class="btn w" data-act="closelayer">Cancelar</button><button class="btn g w" data-act="saveblock" data-i="${i}">Salvar</button></div>`);
   window.__sel=v&&v.tipo==='slide'?v.n:null;window.__rect=v&&v.tipo==='poster'?v.rect:null;
-  const g=$('#e_grid');if(g&&ns){g.innerHTML=Array.from({length:ns},(_,k)=>`<button type="button" data-act="pickslide" data-n="${k+1}" aria-pressed="${window.__sel===k+1}" aria-label="Slide ${k+1}"><img data-fkey="${p.id}:s:${k+1}" alt=""><b>${k+1}</b></button>`).join('');hydrate(g)}
+  const g=$('#e_grid');if(g&&ns){g.innerHTML=Array.from({length:ns},(_,k)=>`<button type="button" data-act="pickslide" data-n="${k+1}" aria-pressed="${window.__sel===k+1}" aria-label="Slide ${k+1}">${mini(p,k+1)}<b>${k+1}</b></button>`).join('');hydrate(g)}
   $('#e_v').onchange=e=>{$('#e_slide').hidden=e.target.value!=='slide';$('#e_post').hidden=e.target.value!=='poster'}}
 function saveBlock(i){
   const p=getP(S.view.id),b=p.blocos[i];
@@ -1107,7 +1325,7 @@ function markPoster(i){
   const p=getP(S.view.id);keepForm(i);
   $('#layer').innerHTML=`<div class="scrim" style="align-items:stretch"><div class="sheet" style="border-radius:0;max-height:100dvh;height:100dvh;max-width:600px"><h2>Arraste sobre o trecho</h2><p class="help">Desenhe um retângulo em volta da parte do pôster que você vai apontar.</p>
   <div class="zwrap" style="max-height:66dvh"><div class="zinner picker" id="pk"><img data-fkey="${p.id}:poster" alt="Pôster" draggable="false"><div class="zrect" id="pr" hidden></div></div></div>
-  <div class="row" style="margin-top:12px"><button class="btn w" data-act="pkcancel" data-i="${i}">Voltar</button><button class="btn g w" data-act="pkok" data-i="${i}">Usar trecho</button></div></div></div>`;
+  <div class="row" style="margin-top:12px"><button class="btn w" data-act="pkcancel" data-voltar data-i="${i}">Voltar</button><button class="btn g w" data-act="pkok" data-i="${i}">Usar trecho</button></div></div></div>`;
   hydrate($('#layer'));const pk=$('#pk'),pr=$('#pr');let st=null;window.__rectTmp=window.__rect;
   const show=r=>{if(!r)return;pr.hidden=false;pr.style.left=r[0]*100+'%';pr.style.top=r[1]*100+'%';pr.style.width=(r[2]-r[0])*100+'%';pr.style.height=(r[3]-r[1])*100+'%'};show(window.__rect);
   const pt=e=>{const b=pk.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-b.left)/b.width)),Math.min(1,Math.max(0,(e.clientY-b.top)/b.height))]};
@@ -1130,15 +1348,15 @@ function visHTML(p,b){
   if(!p.arq.poster)return `<div class="vis vis-miss">Pôster: importe o banner para ver aqui.</div>`;
   const[x0,y0,x1,y1]=v.rect,w=Math.max(.02,x1-x0),h=Math.max(.02,y1-y0),ar=p.arq.poster.ar,ratio=(h*ar)/w;
   const bx=w>=.999?0:x0/(1-w)*100,by=h>=.999?0:y0/(1-h)*100;
-  return `<button class="vis" data-act="zoom" aria-label="Ampliar pôster"><span class="vtag">Aponte: ${esc(v.rotulo||'pôster')}</span><div class="crop" data-fkey="${p.id}:poster" style="aspect-ratio:${(1/ratio).toFixed(4)};width:min(100%,calc(24dvh / ${ratio.toFixed(4)}));background-size:${(100/w).toFixed(2)}% auto;background-position:${bx.toFixed(2)}% ${by.toFixed(2)}%"></div></button>`}
+  return `<button class="vis" data-act="zoom" aria-label="Ampliar pôster"><span class="vtag">Aponte: ${esc(v.rotulo||'pôster')}</span><div class="crop" data-fkey="${p.id}:poster" style="aspect-ratio:${(1/ratio).toFixed(4)};width:min(100%,calc(var(--crop,24dvh) / ${ratio.toFixed(4)}));background-size:${(100/w).toFixed(2)}% auto;background-position:${bx.toFixed(2)}% ${by.toFixed(2)}%"></div></button>`}
 function pres(){
   const p=P.p,el=$('#pres');
   if(P.done)return doneScreen();
   const b=p.blocos[P.i],n=p.blocos.length,last=P.i===n-1,tab=P.tab;
   const s=secs(b),an=P.anim||'none',pct=(P.i+1)/n*100,from=P.lastPct==null?pct:P.lastPct;P.anim='none';P.lastPct=pct;
-  const body=tab==='fala'?`<div class="fala ${P.enx?'enxuta':''}" id="fl"><p class="btitle">${esc(b.titulo)} <span class="chip" style="min-height:24px;padding:0 8px;font-size:12px">${fmt(P.enx?s[1]:s[0])}</span></p>${b.objetivo?`<p style="font-size:14px;color:var(--mute)">${esc(b.objetivo)}</p>`:''}${fala(b.fala)||'<p class="mute">Sem fala neste bloco. Toque em Editar na trilha.</p>'}</div>`
+  const body=tab==='fala'?`<div class="fala ${P.enx?'enxuta':''}" id="fl"><p class="btitle">${esc(b.titulo)} <span class="chip" style="min-height:24px;padding:0 8px;font-size:12px">${fmt(P.enx?s[1]:s[0])}</span></p>${b.objetivo?`<p style="font-size:14px;color:var(--mute)">${esc(b.objetivo)}</p>`:''}${fala(b.fala)||'<p class="mute">Sem fala neste bloco. Toque em Editar na trilha.</p>'}${b.gancho?`<div class="ponte"><small>Gancho · ponte para o próximo</small><p>${inline(b.gancho)}</p></div>`:''}</div>`
    :tab==='cola'?`${(b.cola&&b.cola.length?b.cola:autoCola(b.fala)).map((c,k)=>`<div class="cpill" style="--i:${k}">${inline(c)}</div>`).join('')||'<p class="mute">Sem itens na cola.</p>'}${b.gancho?`<div class="cpill hook" style="--i:${(b.cola||[]).length||3}">${inline(b.gancho)}</div>`:''}`
-   :tab==='dicas'?`<div class="rich">${md(b.dicas)||'<p class="mute">Sem dicas neste bloco.</p>'}</div>`
+   :tab==='dicas'?`<div class="rich">${dicas(b.dicas)||'<p class="mute">Sem dicas neste bloco.</p>'}</div>`
    :`${banca(b.banca)||'<p class="mute">Sem perguntas previstas neste bloco.</p>'}`;
   el.innerHTML=`<div class="pin-in tab-${tab}"><div class="ptop"><button class="ibtn" data-act="leave" aria-label="Sair do ensaio">${ico('x')}</button><div class="bar" role="progressbar" aria-valuenow="${P.i+1}" aria-valuemax="${n}"><i style="width:${from}%"></i></div><button class="enx" data-act="enx" aria-pressed="${P.enx}">Enxuta</button><button class="ibtn" data-act="jump" aria-label="Lista de blocos">${ico('list')}</button></div>
   <div class="focus f-${tab}">${FOCUS[tab]}</div>${visHTML(p,b).replace('class="vis"',`class="vis an-${an}"`)}
@@ -1147,9 +1365,12 @@ function pres(){
   <div class="pfoot"><button class="btn mid" data-act="prev" aria-label="Bloco anterior" ${P.i?'':'disabled'}>${ico('back')}</button><button class="btn g" data-act="next">${last?'Concluir':'Próximo · '+(P.i+2)+'/'+n}</button></div></div>`;
   hydrate(el);if(tab==='cola')fit();else if(tab==='fala')fitFala();
   if(from!==pct)setTimeout(()=>{const i=$('.ptop .bar i');if(i)i.style.width=pct+'%'},30)}
-function fit(){const pb=$('#pb');if(!pb)return;pb.classList.remove('rola');let z=40;pb.style.setProperty('--cz',z+'px');while(z>16&&pb.scrollHeight>pb.clientHeight+1){z-=1;pb.style.setProperty('--cz',z+'px')}if(pb.scrollHeight>pb.clientHeight+1)pb.classList.add('rola');vigiar(pb)}
+function fit(){const pb=$('#pb');if(!pb)return;const tela=pb.parentElement;tela.classList.remove('semvis');
+  const cabe=()=>{pb.classList.remove('rola');let z=40;pb.style.setProperty('--cz',z+'px');while(z>16&&pb.scrollHeight>pb.clientHeight+1){z-=1;pb.style.setProperty('--cz',z+'px')}return pb.scrollHeight<=pb.clientHeight+1};
+  if(!cabe()){if(tela.querySelector('.vis'))tela.classList.add('semvis');if(!cabe())pb.classList.add('rola')}
+  vigiar(pb)}
 /* o slide ou o pôster carrega depois e muda o espaço: ajusta de novo */
-let RO=null,roH=0;function vigiar(pb){if(!window.ResizeObserver)return;if(!RO)RO=new ResizeObserver(es=>{const h=Math.round(es[0].contentRect.height);if(h!==roH){roH=h;requestAnimationFrame(refit)}});if(RO.__el!==pb){RO.disconnect();RO.observe(pb);RO.__el=pb;roH=Math.round(pb.clientHeight)}}
+let RO=null,roH=0;function vigiar(pb){if(!window.ResizeObserver)return;if(!RO)RO=new ResizeObserver(es=>{const h=Math.round(es[0].contentRect.height);if(h!==roH){roH=h;requestAnimationFrame(refit)}});if(RO.__el!==pb){RO.disconnect();RO.observe(pb);RO.__el=pb}roH=Math.round(pb.clientHeight)}
 function fitFala(){const pb=$('#pb');if(!pb)return;let z=30;pb.style.setProperty('--fz',z+'px');while(z>19&&pb.scrollHeight>pb.clientHeight+1){z-=1;pb.style.setProperty('--fz',z+'px')}vigiar(pb)}
 function nextB(){const p=P.p,b=p.blocos[P.i];if(!b.feito){b.feito=1;save(p)}
   if(P.i>=p.blocos.length-1){P.done=true;return pres()}P.i++;P.anim='next';$('#pres').scrollTop=0;pres()}
@@ -1158,13 +1379,15 @@ function doneScreen(){
   $('#pres').innerHTML=`<div class="pin-in"><div class="done-screen">${MASCOT}<h1 class="t" style="font-size:30px">Ensaio completo!</h1><p class="mute">${p.blocos.length} blocos ensaiados. Tempo estimado da fala: ${fmt(tot)} (${P.enx?'versão enxuta':'versão completa'}).</p>
   </div>
   <div class="pfoot"><button class="btn w" data-act="again">Ensaiar de novo</button><button class="btn g w" data-act="leave">Voltar à trilha</button></div></div>`}
-function jumpSheet(){const p=P.p;layer(`<h2>Ir para o bloco</h2>${p.blocos.map((b,i)=>`<button class="src" style="min-height:56px;margin-bottom:8px;${i===P.i?'border-color:var(--blue)':''}" data-act="goto" data-i="${i}"><span class="bub" style="background:${b.feito?'var(--green)':'var(--blue)'};width:40px;height:40px">${i+1}</span><span><b>${esc(b.titulo)}</b><span>${fmt(secs(b)[0])}</span></span></button>`).join('')}`)}
+function jumpSheet(){const p=P.p;layer(`<h2>Ir para o bloco</h2>${p.blocos.map((b,i)=>`<button class="src" style="min-height:56px;margin-bottom:8px;${i===P.i?'border-color:var(--blue)':''}" data-act="goto" data-i="${i}"><span class="bub" style="background:${b.feito?'var(--green)':'var(--blue)'};color:${b.feito?'var(--ink)':'var(--on)'};width:40px;height:40px">${i+1}</span><span><b>${esc(b.titulo)}</b><span>${fmt(secs(b)[0])}</span></span></button>`).join('')}`)}
 function zoomSheet(){
   const p=P.p,b=p.blocos[P.i],v=b.visual;if(!v)return;
   const key=v.tipo==='slide'?`${p.id}:s:${v.n}`:`${p.id}:poster`;
   const rect=v.tipo==='poster'?`<div class="zrect" style="left:${v.rect[0]*100}%;top:${v.rect[1]*100}%;width:${(v.rect[2]-v.rect[0])*100}%;height:${(v.rect[3]-v.rect[1])*100}%"></div>`:'';
-  layer(`<h2>${v.tipo==='slide'?'Slide '+v.n:esc(v.rotulo||'Pôster inteiro')}</h2><div class="row" style="margin:8px 0"><button class="btn sm" data-act="z" data-z="-1">−</button><span class="chip" id="zl">100%</span><button class="btn sm" data-act="z" data-z="1">+</button><span class="sp"></span><button class="btn g sm" data-act="closelayer">Fechar</button></div>
-  <div class="zwrap"><div class="zinner" id="zi"><img data-fkey="${key}" alt="">${rect}</div></div>`);hydrate($('#layer'));window.__z=1}
+  zoomLayer(v.tipo==='slide'?'Slide '+v.n:esc(v.rotulo||'Pôster inteiro'),key,rect)}
+function zoomLayer(titulo,key,rect='',pe=''){
+  layer(`<h2>${titulo}</h2><div class="row" style="margin:8px 0"><button class="btn sm" data-act="z" data-z="-1">−</button><span class="chip" id="zl">100%</span><button class="btn sm" data-act="z" data-z="1">+</button><span class="sp"></span>${pe?'':'<button class="btn g sm" data-act="closelayer">Fechar</button>'}</div>
+  <div class="zwrap"><div class="zinner" id="zi"><img data-fkey="${key}" alt="">${rect}</div></div>${pe}`);hydrate($('#layer'));window.__z=1}
 
 /* ========= exemplo pronto ========= */
 function cv(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
@@ -1190,17 +1413,31 @@ async function makeDemo(){
 
 const roteiroJSON=p=>JSON.stringify({meta:{titulo:p.nome},blocos:p.blocos.map(b=>({titulo:b.titulo,objetivo:b.objetivo||'',fala:b.fala,cola:b.cola,gancho:b.gancho,dicas:b.dicas,banca:b.banca,poster:b.visual&&b.visual.tipo==='poster'?b.visual.rect:undefined,poster_rotulo:b.visual&&b.visual.rotulo,slide:b.visual&&b.visual.tipo==='slide'?b.visual.n:undefined})),apoio:p.apoio},null,1);
 
-/* ========= só como app no iPhone e iPad ========= */
-/* O iPadOS se apresenta como Mac: o toque é o que o separa. A trava só vale na página publicada (PALCO_SO_APP); no artifact não dá para instalar. */
+/* ========= só como app no celular e no tablet ========= */
+/* O iPadOS se apresenta como Mac: o toque é o que o separa. Tablet Android pedindo o "site para computador" se apresenta como Linux em processador ARM com toque.
+   A trava só vale na página publicada (PALCO_SO_APP); no artifact não dá para instalar. No computador o app abre no navegador. */
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const INSTALADO=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
-/* o app instalado não enxerga o que foi salvo na aba do Safari: a trava oferece levar o roteiro. Sem projetos, não cria banco nenhum. */
-async function travaIOS(){
-  app.innerHTML=`<div class="empty" id="trava">${MASCOT}<h1 class="t">Instale o Palco para usar</h1><p class="mute">No iPhone e no iPad, o Palco só funciona como app, aberto pelo ícone da Tela de Início.</p></div>
-  <ol class="passos"><li>Abra este link no <b>Safari</b>. Se veio do WhatsApp ou do Instagram, escolha abrir no Safari.</li><li>Toque em <b>Compartilhar</b>.</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Abra o <b>Palco</b> pelo ícone novo, na primeira vez com internet.</li></ol><div id="antigos"></div>`;
+const ANDROID=!IOS&&(/Android/i.test(navigator.userAgent)||(navigator.userAgentData&&navigator.userAgentData.platform==='Android')||(navigator.maxTouchPoints>1&&/^Linux (arm|aarch)/.test(navigator.platform)&&!/CrOS/.test(navigator.userAgent)));
+const INSTALADO=navigator.standalone===true||['standalone','fullscreen','minimal-ui'].some(m=>matchMedia(`(display-mode: ${m})`).matches);
+/* o convite de instalar do Android chega uma vez e cedo: os ouvintes ficam aqui fora, antes de qualquer espera */
+let convite=null,instalou=false;
+function pintaInstalar(){const bt=$('#instalar'),m=$('#inst_msg');if(!bt)return;bt.hidden=instalou||!convite;if(instalou){m.hidden=false;m.textContent='Instalado. Abra o Palco pelo ícone.'}}
+addEventListener('beforeinstallprompt',e=>{if(!(window.PALCO_SO_APP&&ANDROID&&!INSTALADO))return;e.preventDefault();convite=e;pintaInstalar()});
+addEventListener('appinstalled',()=>{instalou=true;convite=null;pintaInstalar()});
+async function instalar(){const e=convite;if(!e)return;convite=null;pintaInstalar();
+  let r;try{await e.prompt();r=(await e.userChoice).outcome}catch(x){}
+  const m=$('#inst_msg');if(m&&!instalou){m.hidden=false;m.textContent=r==='accepted'?'Instalando. Quando o ícone aparecer, abra o Palco por ele.':'Não instalou. Use os passos abaixo.'}}
+/* o app instalado pode não enxergar o que foi salvo na aba do navegador: a trava oferece levar o roteiro. Sem projetos, não cria banco nenhum. */
+async function travaApp(){
+  const passos=IOS?['Abra este link no <b>Safari</b>. Se veio do WhatsApp ou do Instagram, escolha abrir no Safari.','Toque em <b>Compartilhar</b>.','Toque em <b>Adicionar à Tela de Início</b>.','Abra o <b>Palco</b> pelo ícone novo, na primeira vez com internet.']
+    :['Abra este link no <b>Chrome</b>. Se veio do WhatsApp ou do Instagram, escolha abrir no Chrome.','Toque no menu do Chrome (três pontos).','Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.','Abra o <b>Palco</b> pelo ícone novo, na primeira vez com internet.'];
+  app.innerHTML=`<div class="empty" id="trava">${MASCOT}<h1 class="t">Instale o Palco para usar</h1><p class="mute">${IOS?'No iPhone e no iPad, o Palco só funciona como app, aberto pelo ícone da Tela de Início.':'No celular e no tablet, o Palco só funciona como app, aberto pelo ícone.'}</p></div>
+  ${IOS?'':'<button class="btn g w" id="instalar" hidden>Instalar o Palco</button><p class="notice" id="inst_msg" role="status" style="margin-top:12px" hidden></p><p class="help">Sem o botão de instalar? Faça assim:</p>'}
+  <ol class="passos">${passos.map(x=>`<li>${x}</li>`).join('')}</ol><div id="antigos"></div>`;
+  if(!IOS){$('#instalar').onclick=instalar;pintaInstalar()}
   let ps=[];try{const l=indexedDB.databases?await indexedDB.databases():[{name:'palco'}];if(l.some(d=>d.name==='palco')){await DB.init();ps=(await DB.all('p')||[]).filter(p=>p&&Array.isArray(p.blocos)&&p.blocos.length&&!p.demo)}}catch(e){}
   if(!ps.length)return;
-  $('#antigos').innerHTML=`<div class="hint"><b>Já usou o Palco aqui no Safari?</b> O app instalado começa vazio. Salve cada roteiro e, no app, importe em <b>Já tenho o roteiro pronto</b>, na aba Arquivos. Slides, pôster e trabalho precisam ser enviados de novo.</div>`+ps.map((p,i)=>`<button class="btn w" style="margin-top:12px" data-i="${i}">Salvar roteiro: ${esc(p.nome)}</button>`).join('');
+  $('#antigos').innerHTML=`<div class="hint"><b>Já usou o Palco aqui no navegador?</b> Por garantia, salve cada roteiro. Se o app instalado abrir sem eles, importe em <b>Já tenho o roteiro pronto</b>, na aba Arquivos; nesse caso, slides, pôster e trabalho precisam ser enviados de novo.</div>`+ps.map((p,i)=>`<button class="btn w" style="margin-top:12px" data-i="${i}">Salvar roteiro: ${esc(p.nome)}</button>`).join('');
   $('#antigos').onclick=e=>{const t=e.target.closest('[data-i]');if(!t)return;const p=ps[+t.dataset.i],a=document.createElement('a');a.href=URL.createObjectURL(new Blob([roteiroJSON(p)],{type:'application/json'}));a.download=(p.nome.replace(/[\\/:*?"<>|]+/g,' ').trim()||'roteiro')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}}
 
 /* ========= eventos ========= */
@@ -1211,11 +1448,12 @@ document.addEventListener('click',async e=>{
   const a=t.dataset.act,d=t.dataset;
   const p=S.view.id?getP(S.view.id):null;
   switch(a){
+   case'paleta':usaPaleta(d.k);ls.set('palco.paleta',d.k);$$('.pal').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===paletaAtual()));break;
    case'theme':{const r=document.documentElement,dk=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dk?'light':'dark';ls.set('palco.theme',r.dataset.theme);break}
    case'new':layer(`<h2>Nova apresentação</h2><label class="fld"><span>Nome</span><input id="n_nome" maxlength="80" placeholder="Ex.: Projeto Integrador, TCC, Pitch" autocomplete="off"></label><p class="help" style="margin:12px 0 8px">Como quer começar? Dá para usar os outros caminhos depois.</p>`+
      opt('create:criar','var(--green)','var(--ink)','check','Criar a fala a partir de um arquivo','Trabalho, banner ou slides: o Palco monta o roteiro.').replace('class="src"','class="src sel"')+
-     opt('create:escrever','var(--blue)','#fff','doc','Escrever aqui no app','Um bloco para cada parte da fala.')+
-     opt('create:organizar','var(--purple)','#fff','slides','Organizar slides ou banner','Para ver a imagem certa em cada parte.')+
+     opt('create:escrever','var(--blue)','var(--on)','doc','Escrever aqui no app','Um bloco para cada parte da fala.')+
+     opt('create:organizar','var(--purple)','var(--on)','slides','Organizar slides ou banner','Para ver a imagem certa em cada parte.')+
      opt('create:pronto','var(--yellow)','var(--ink)','list','Já tenho o roteiro','Escolher o arquivo com a fala pronta.')+
      `<button class="btn w" data-act="closelayer">Cancelar</button>`);setTimeout(()=>$('#n_nome')?.focus(),60);break;
    case'create':{const obj=d.k||'criar',n=($('#n_nome').value||'').trim()||'Nova apresentação';const np=newProj(n);np.obj=obj;
@@ -1230,10 +1468,13 @@ document.addEventListener('click',async e=>{
    case'home':S.view={name:'home'};render();break;
    case'tab':S.view.tab=d.t;render();break;
    case'import':pickFile(d.k);break;
+   case'ver':verSheet(d.k);break;
+   case'verslide':zoomLayer('Slide '+d.n,`${p.id}:s:${+d.n}`,'','<div class="row" style="margin-top:12px"><button class="btn w" data-act="ver" data-k="slides" data-voltar>Voltar</button><button class="btn g w" data-act="closelayer">Fechar</button></div>');break;
+   case'ver_apoio':closeLayer();S.view.tab='apoio';render();break;
    case'closelayer':closeLayer();break;
    case'doreplace':{const x=window.__pend;closeLayer();if(x)await applyRoteiro(x.p,x.r,x.name);break}
    case'copyjson':{const j=roteiroJSON(p);
-    try{await navigator.clipboard.writeText(j);toast('Roteiro copiado. Cole em um arquivo .json para guardar.')}catch(er){layer(`<h2>Copie o roteiro</h2><p class="help">Seu navegador não deixou copiar sozinho. Selecione o texto e copie.</p><div class="fld"><textarea id="cj" rows="10" readonly>${esc(j)}</textarea></div><button class="btn g w" style="margin-top:12px" data-act="closelayer">Fechar</button>`);setTimeout(()=>$('#cj')?.select(),60)}break}
+    try{await navigator.clipboard.writeText(j);toast('Cópia pronta. Cole num bloco de notas e salve com .json no fim do nome para abrir no Palco depois.',7000)}catch(er){layer(`<h2>Guardar cópia do roteiro</h2><p class="help">Seu navegador não deixou copiar sozinho. Selecione o texto, copie, cole num bloco de notas e salve com .json no fim do nome.</p><div class="fld"><textarea id="cj" rows="10" readonly>${esc(j)}</textarea></div><button class="btn g w" style="margin-top:12px" data-act="closelayer">Fechar</button>`);setTimeout(()=>$('#cj')?.select(),60)}break}
    case'delproj':{const x=getP(d.id);if(!x)break;layer(`<h2 style="overflow-wrap:anywhere">Apagar "${esc(x.nome)}"?</h2><p class="help">Roteiro, slides, pôster e trabalho saem deste aparelho. Não dá para desfazer.</p><div class="row" style="margin-top:16px"><button class="btn w" data-act="closelayer">Cancelar</button><button class="btn r w" data-act="dodel" data-id="${x.id}">Apagar</button></div>`);break}
    case'dodel':{const x=getP(d.id);if(!x)break;closeLayer();for(const k of await DB.keys('f'))if(String(k).startsWith(x.id+':')){dropUrl(k);await DB.del('f',k)}await DB.del('p',x.id);S.projs=S.projs.filter(y=>y.id!==x.id);S.view={name:'home'};render();break}
    case'addblock':{p.blocos.push(mkBlock({titulo:'Bloco '+(p.blocos.length+1)}));await save(p);S.view.tab='trilha';render();editBlock(p.blocos.length-1);break}
@@ -1252,6 +1493,10 @@ document.addEventListener('click',async e=>{
    case'gen_completar':{const n=treinarRoteiro(p.blocos,p);await save(p);closeLayer();S.view.tab='trilha';render();toast(n?`${n} campos preenchidos pelo treinador.`:'Todos os campos já estavam preenchidos.');break}
    case'aviso_ok':delete p.aviso;await save(p);render();break;
    case'gen_local':{try{const bl=gerarLocal(p);closeLayer();genApply(p,bl,'rascunho do trabalho',avisoTempo(p,bl,`${bl.length} blocos com dicas de treinador.`))}catch(er){genErro(er.message)}break}
+   case'gen_guia':guiaSheet();break;
+   case'comeco':{const el=$('#g_ligacoes_'+d.i);if(!el)break;el.value=d.t+el.value.replace(/^\s*(por isso,?|só que)\s*/i,'');el.dispatchEvent(new Event('input',{bubbles:true}));el.focus();break}
+   case'gen_guiado':{try{const bl=montarGuiado(p),t=tempoDe(bl),m=cfgOf(p).min*60;closeLayer();genApply(p,bl,'minhas ideias',`${bl.length} blocos com as suas ideias. Cerca de ${fmt(t)} de fala para ${cfgOf(p).min} min.${t<m*.9?' Complete os blocos com as suas palavras: em Editar, cada bloco mostra quanto falta.':''}`)}catch(er){toast(er.message,5000)}break}
+   case'gen_pular':{if(temFonte(p)&&docDoGuia(p)){try{const bl=gerarLocal(p);closeLayer();genApply(p,bl,'rascunho do trabalho',avisoTempo(p,bl,`${bl.length} blocos com dicas de treinador.`))}catch(er){genErro(er.message)}}else if(imgAlvo(p)&&!p.blocos.some(b=>b.fala))genSheet();else{closeLayer();S.view.tab='trilha';render()}break}
    case'gen_ia':case'gen_ia_img':iaSheet();break;
    case'ocr_ok':{const t=($('#ocr_t')||{}).value||'';if(!t.trim()){toast('O texto está vazio.');break}p[window.__ocrAlvo==='slides'?'slidesMd':'posterMd']=t;await save(p);try{const bl=gerarLocal(p);closeLayer();genApply(p,bl,'rascunho lido',avisoTempo(p,bl,`${bl.length} blocos com dicas de treinador.`))}catch(er){genErro(er.message)}break}
    case'gen_ocr':{const alvo=imgAlvo(p),set=busy(alvo==='banner'?'Lendo o banner…':'Lendo os slides…'),msg=(st,pr)=>set(/recogniz/.test(st)?`Lendo o texto… ${Math.round(pr*100)}%`:/load|init/.test(st)?'Preparando a leitura (só na 1ª vez demora)…':'Lendo…');try{let bt;
@@ -1283,11 +1528,17 @@ document.addEventListener('click',async e=>{
 function restoreForm(poster){
   if(formKeep){const m={e_t:'t',e_f:'f',e_c:'c',e_g:'g',e_d:'d',e_b:'b',e_v:'v'};for(const k in m){const el=$('#'+k);if(el&&formKeep[m[k]]!=null)el.value=formKeep[m[k]]}
     const v=$('#e_v');if(v){$('#e_slide').hidden=v.value!=='slide';$('#e_post').hidden=v.value!=='poster'}}
+  pintaAlertas();
   if(poster){const v=$('#e_v');if(v&&!$('#e_v option[value=poster]'))return;if(v){v.value='poster';$('#e_slide').hidden=true;$('#e_post').hidden=false}}}
+function pintaAlertas(){const el=$('#e_al');if(!el)return;const b=getP(S.view.id).blocos[+el.dataset.i];if(b)el.innerHTML=alertasHTML({...b,fala:$('#e_f').value,gancho:$('#e_g').value})}
+document.addEventListener('input',e=>{if(e.target.id==='e_f'||e.target.id==='e_g')pintaAlertas()});
 document.addEventListener('change',e=>{const id=e.target.id;if(!/^c_(tipo|min|pes)$/.test(id))return;const p=getP(S.view.id);if(!p)return;const c=cfgOf(p);
   if(id==='c_tipo')c.tipo=e.target.value;if(id==='c_min')c.min=Math.max(1,Math.min(60,parseInt(e.target.value,10)||10));if(id==='c_pes')c.pessoas=Math.max(1,Math.min(8,parseInt(e.target.value,10)||1));p.cfg=c;save(p)});
-document.addEventListener('input',e=>{const m=e.target.id.match(/^g_(publico|objetivo)$/);if(!m)return;const p=getP(S.view.id);if(!p)return;p.guia=guiaDe(p);p.guia[m[1]]=e.target.value;save(p)});
-document.addEventListener('input',e=>{if(e.target.id==='q'){const p=getP(S.view.id);$('#apo').innerHTML=apoioList(p,e.target.value)}});
+document.addEventListener('input',e=>{const m=e.target.id.match(/^g_(publico|objetivo|abertura|resposta|ideias|ligacoes|comparacoes)(?:_([0-2]))?$/);if(!m)return;const p=getP(S.view.id);if(!p)return;p.guia=guiaDe(p);
+  if(m[2]==null)p.guia[m[1]]=e.target.value;else{const a=(p.guia[m[1]]||[]).slice();a[+m[2]]=e.target.value;p.guia[m[1]]=Array.from(a,x=>x||'')}save(p)});
+document.addEventListener('input',e=>{if(e.target.id!=='c_min')return;const p=getP(S.view.id),v=parseInt(e.target.value,10);if(!p||!(v>=1))return;p.cfg={...cfgOf(p),min:Math.min(60,v)};save(p)});
+let buscaT=0; /* a busca no trabalho espera a pessoa parar de digitar */
+document.addEventListener('input',e=>{if(e.target.id!=='q')return;clearTimeout(buscaT);buscaT=setTimeout(()=>{const p=getP(S.view.id),q=$('#q'),a=$('#apo');if(p&&q&&a)a.innerHTML=apoioList(p,q.value)},150)});
 /* gestos: deslizar troca de bloco; teclado */
 let sx=null,sy=null;
 document.addEventListener('touchstart',e=>{if(!P.p||$('#layer').innerHTML)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
@@ -1301,14 +1552,36 @@ addEventListener('orientationchange',()=>setTimeout(refit,200));
 addEventListener('error',e=>{console.error('palco',e.message)});
 addEventListener('unhandledrejection',e=>{console.error('palco',e.reason&&e.reason.message||e.reason)});
 
+/* ========= botão voltar do aparelho ========= */
+/* O app instalado não tem histórico: sem isto, voltar fecha o Palco em qualquer tela. Cada nível aberto (apresentação, ensaio, painel) vale uma
+   entrada no histórico. Quem abre e fecha telas não precisa saber disso: o histórico se acerta pelo que está na tela. */
+const nivel=()=>(S.view.name==='home'?0:1)+(P.p?1:0)+($('#layer').firstElementChild?1:0);
+const noHist=()=>(history.state&&history.state.palco)||0;
+let acertando=0;
+function acertaHist(){if(acertando)return;try{let h=noHist();const q=nivel();
+  if(q>h)while(h<q)history.pushState({palco:++h},'');
+  else if(q<h){acertando=setTimeout(()=>{acertando=0;acertaHist()},1000);history.go(q-h)}}catch(e){}} /* history.go demora: nada mais mexe até o popstate */
+/* fecha o que está por cima; devolve falso quando não há mais o que fechar neste toque */
+function voltarTela(){
+  if($('#layer').firstElementChild){if($('#bz'))return false; /* lendo arquivo: não há como interromper */
+    const v=$('#layer [data-voltar], #layer [data-act=cg_stop]');if(v){v.click();return false}closeLayer();return true}
+  if(P.p){leave();return true}
+  if(S.view.name!=='home'){S.view={name:'home'};render();return true}
+  return false}
+function ligarVoltar(){
+  addEventListener('popstate',()=>{if(acertando){clearTimeout(acertando);acertando=0;return acertaHist()}
+    const n=noHist();for(let i=0;i<4&&nivel()>n;i++)if(!voltarTela())break;acertaHist()});
+  const o=new MutationObserver(acertaHist);o.observe($('#layer'),{childList:true});o.observe(app,{childList:true});o.observe($('#pres'),{attributes:true,attributeFilter:['hidden']});
+  acertaHist()} /* depois de recarregar, o histórico guardado volta ao começo */
+
 /* ========= início ========= */
 (async()=>{
-  const th=ls.get('palco.theme',null);if(th)document.documentElement.dataset.theme=th;
-  if(window.PALCO_SO_APP&&IOS&&!INSTALADO)return travaIOS();
+  const th=ls.get('palco.theme',null);if(th)document.documentElement.dataset.theme=th;usaPaleta(ls.get('palco.paleta','palco'));
+  if(window.PALCO_SO_APP&&(IOS||ANDROID)&&!INSTALADO)return travaApp();
   await DB.init();
   try{S.projs=await DB.all('p')||[]}catch(e){S.projs=[]}
   S.projs=S.projs.filter(p=>p&&p.id&&Array.isArray(p.blocos));
-  render();
+  render();ligarVoltar();
 })();
 </script>
 
