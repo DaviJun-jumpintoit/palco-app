@@ -76,9 +76,16 @@ h1,h2,h3{color:var(--head);font-weight:900;margin:0;line-height:1.15;text-wrap:b
 h1.t{font-size:26px}
 .sub{margin:4px 0 0;color:var(--mute)}
 /* cards de apresentação */
-.pcard{display:block;width:100%;text-align:left;border:2px solid var(--line);border-bottom-width:5px;border-radius:20px;padding:14px 16px;background:var(--bg);margin-bottom:12px}
+.pwrap{position:relative;margin-bottom:12px}
+.pcard{display:block;width:100%;text-align:left;border:2px solid var(--line);border-bottom-width:5px;border-radius:20px;padding:14px 16px;background:var(--bg)}
 .pcard:active{transform:translateY(2px);border-bottom-width:3px}
-.pcard h3{font-size:19px}
+.pcard h3{font-size:19px;overflow-wrap:anywhere}
+.pcard h3,.pcard h3+p{padding-right:50px}
+.pdel{position:absolute;top:10px;right:10px}
+.dica{display:flex;gap:6px;align-items:center;background:var(--blue-s);border:2px solid var(--blue);border-radius:16px;padding:6px 4px 6px 12px;margin:0 0 12px;color:var(--head);font-size:13.5px;line-height:1.35}
+.dica span{flex:1;min-width:0}
+.dica .ibtn{flex:none;border:0;background:none}
+.sheet .src.sel{border-color:var(--blue);background:var(--blue-s)}
 .bar{height:14px;border-radius:99px;background:var(--line);overflow:hidden}
 .bar>i{display:block;height:100%;background:var(--hl);border-radius:99px;min-width:0;transition:width .45s cubic-bezier(.2,.8,.2,1)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
@@ -115,7 +122,7 @@ h1.t{font-size:26px}
 .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.8s infinite}
 #app>*:not(.top):not(.seg):not(.path){animation:fadeUp .3s cubic-bezier(.2,.8,.2,1) both}
 .step{animation:fadeUp .38s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms)}
-.pcard{animation:fadeUp .34s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*60ms)}
+.pwrap{animation:fadeUp .34s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*60ms)}
 .scrim{animation:scrimIn .2s ease-out}
 .sheet{animation:up .3s cubic-bezier(.2,.9,.3,1.15)}
 #toast{animation:toastIn .25s ease-out}
@@ -247,6 +254,7 @@ const I={ /* ícones (SVG simples) */
  list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
  moon:'<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z" fill="currentColor"/>',
  pause:'<path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>',
+ trash:'<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>',
  hand:'<path d="M9 12V5a1.5 1.5 0 013 0v6M12 11V4a1.5 1.5 0 013 0v7M15 11V6a1.5 1.5 0 013 0v8c0 4-2 7-6 7-3 0-5-2-6-5l-1.5-3a1.4 1.4 0 012.3-1.5L9 14" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"/>'
 };
 const ico=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
@@ -787,10 +795,10 @@ async function pptxBlocks(file){
 
 /* ========= importação: ações ========= */
 const KINDS={
- roteiro:{t:'Roteiro de fala',d:'JSON do Palco, Markdown, Word ou PowerPoint (usa as anotações)',acc:'.json,.md,.markdown,.txt,.docx,.pptx',ic:'doc',c:'blue'},
+ trabalho:{t:'Trabalho escrito',d:'Word, PDF ou texto. Fica na aba Apoio, com busca',acc:'.docx,.pdf,.txt,.md',ic:'book',c:'sky'},
  slides:{t:'Slides',d:'PDF (exporte do PowerPoint ou Google Slides) ou imagens',acc:'.pdf,image/*',ic:'slides',c:'purple',multi:true},
  poster:{t:'Banner ou pôster',d:'Imagem ou PDF. Depois você marca cada trecho na fala',acc:'.pdf,image/*',ic:'poster',c:'neon'},
- trabalho:{t:'Trabalho escrito',d:'Word, PDF ou texto. Fica na aba Apoio, com busca',acc:'.docx,.pdf,.txt,.md',ic:'book',c:'sky'}};
+ roteiro:{t:'Já tenho o roteiro pronto',d:'Só se você já escreveu sua fala: JSON do Palco, Markdown, Word ou PowerPoint (usa as anotações)',acc:'.json,.md,.markdown,.txt,.docx,.pptx',ic:'doc',c:'blue'}};
 const BG={blue:'var(--blue)',purple:'var(--purple)',neon:'var(--green)',sky:'var(--yellow)'},FG={neon:'var(--ink)',sky:'var(--ink)'};
 function pickFile(kind){const f=$('#fin');f.value='';f.accept=KINDS[kind].acc;f.multiple=!!KINDS[kind].multi;f.onchange=()=>{if(f.files.length)runImport(kind,[...f.files])};f.click()}
 const ext=f=>(f.name.split('.').pop()||'').toLowerCase();
@@ -872,16 +880,32 @@ function homeHTML(){
 function pcard(p,i){
   const n=p.blocos.length,d=p.blocos.filter(b=>b.feito).length,pct=n?Math.round(d/n*100):0;
   const tags=[p.arq.roteiro||p.blocos.length?'<span class="tag b">Roteiro</span>':'',p.arq.slides?`<span class="tag p">${p.arq.slides.n} slides</span>`:'',p.arq.poster?'<span class="tag y">Pôster</span>':'',p.arq.trabalho?'<span class="tag g">Trabalho</span>':'',p.demo?'<span class="tag x">Exemplo</span>':''].join('');
-  return `<button class="pcard" data-act="open" data-id="${p.id}" style="--i:${i||0}"><h3>${esc(p.nome)}</h3><p class="mute small" style="margin:2px 0 10px">${n?`${n} blocos · ${d} ensaiados`:'Sem roteiro ainda'}</p><div class="bar"><i style="width:${pct}%"></i></div><div class="tags">${tags||'<span class="tag x">Vazia</span>'}</div></button>`}
+  return `<div class="pwrap" style="--i:${i||0}"><button class="pcard" data-act="open" data-id="${p.id}"><h3>${esc(p.nome)}</h3><p class="mute small" style="margin:2px 0 10px">${n?`${n} blocos · ${d} ensaiados`:'Sem roteiro ainda'}</p><div class="bar"><i style="width:${pct}%"></i></div><div class="tags">${tags||'<span class="tag x">Vazia</span>'}</div></button><button class="ibtn pdel" data-act="delproj" data-id="${p.id}" aria-label="Apagar ${esc(p.nome)}">${ico('trash')}</button></div>`}
 function projHTML(p){
   if(!p){S.view={name:'home'};return homeHTML()}
   const t=S.view.tab||'trilha';
   const seg=['trilha:Trilha','arq:Arquivos','apoio:Apoio'].map(x=>{const[k,l]=x.split(':');return`<button data-act="tab" data-t="${k}" aria-selected="${t===k}">${l}</button>`}).join('');
   return `<div class="top"><button class="back" data-act="home" aria-label="Voltar">${ico('back')}</button><div style="min-width:0"><h1 class="t" style="font-size:22px;overflow-wrap:anywhere">${esc(p.nome)}</h1></div></div><div class="seg" role="tablist">${seg}</div>`+
-   (t==='trilha'?trilha(p):t==='arq'?arquivos(p):apoio(p))}
+   dica(p,t)+(t==='trilha'?trilha(p):t==='arq'?arquivos(p):apoio(p))}
+/* uma dica curta por aba: o próximo passo conforme o objetivo e o que já existe. Fechada, não volta (p.dicas) */
+function proxDica(p,t){
+  const img=p.arq.slides||p.arq.poster,obj=p.obj||'criar',n=p.blocos.length,solto=p.blocos.some(b=>!b.visual);
+  if(t==='apoio')return p.apoio?['apo_busca','Antes da banca, busque aqui a resposta para cada pergunta prevista.']:['apo_subir','O trabalho escrito serve para montar a fala e para buscar trechos aqui.'];
+  if(!n){
+    if(fontes(p).length)return[t+'_montar','Próximo passo: Montar o roteiro. O Palco tenta ligar slides e banner à fala.'];
+    if(t==='trilha')return obj==='escrever'?['tri_escrever','Toque em Escrever aqui e faça um bloco para cada parte da fala.']:['tri_subir','Suba um arquivo para o Palco montar a fala, ou escreva aqui.'];
+    return['arq_'+obj,{criar:'Comece pelo trabalho, banner ou slides: o Palco monta a fala a partir dele.',organizar:'Suba slides ou banner. Cada bloco da fala pode mostrar a sua imagem no ensaio.',pronto:'Envie em Já tenho o roteiro pronto. Slides ou banner podem ser ligados depois.',escrever:'Escreva na Trilha. Slides ou banner enviados aqui podem aparecer no ensaio.'}[obj]]}
+  if(t==='trilha'&&p.blocos.some(b=>!b.fala))return['tri_fala','Toque em Editar e escreva a fala: dela saem a cola e o tempo estimado.'];
+  if(img&&solto)return[t+'_ligar',`${t==='arq'?'Na Trilha, toque':'Toque'} em Editar e use Olhar para: o ensaio mostra o slide ou o pôster.`];
+  if(!img)return[t+'_imagem','Tem slides ou banner? Envie e ligue aos blocos: o ensaio mostra a imagem certa.'];
+  if(!p.apoio)return[t+'_trabalho','Envie o trabalho escrito: a aba Apoio busca trechos para as perguntas.'];
+  return[t+'_ensaiar',`${t==='arq'?'Na Trilha, toque':'Toque'} em ${p.blocos.every(b=>b.feito)?'um bloco para ensaiar de novo':'um número para ensaiar'}. A aba Banca traz as perguntas.`]}
+function dica(p,t){
+  if(p.demo)return '';const[k,txt]=proxDica(p,t);if((p.dicas||{})[k])return '';
+  return `<div class="dica"><span>${txt}</span><button class="ibtn" data-act="dica_ok" data-k="${k}" aria-label="Fechar dica">${ico('x')}</button></div>`}
 function trilha(p){
-  if(!p.blocos.length)return fontes(p).length?`<div class="empty">${MASCOT}<h2>Falta a fala</h2><p class="mute">Você já subiu ${esc(fontes(p).join(', '))}. O Palco monta fala, cola, dicas e perguntas da banca a partir disso.</p><button class="btn g w" data-act="gen" style="margin-top:12px">Montar o roteiro</button><div class="row" style="margin-top:10px"><button class="btn w sm" data-act="tab" data-t="arq">Importar pronto</button><button class="btn w sm" data-act="addblock">Escrever aqui</button></div></div>`
-   :`<div class="empty">${MASCOT}<h2>Falta a fala</h2><p class="mute">Suba qualquer arquivo (trabalho, banner, slides ou roteiro) e o Palco monta o roteiro a partir dele.</p><button class="btn g w" data-act="tab" data-t="arq" style="margin-top:12px">Subir arquivos</button><div class="row" style="margin-top:10px"><button class="btn w sm" data-act="tab" data-t="arq">Importar roteiro</button><button class="btn w sm" data-act="addblock">Escrever aqui</button></div></div>`;
+  if(!p.blocos.length)return fontes(p).length?`<div class="empty">${MASCOT}<h2>Falta a fala</h2><p class="mute">Você já subiu ${esc(fontes(p).join(', '))}. O Palco monta fala, cola, dicas e perguntas da banca a partir disso.</p><button class="btn g w" data-act="gen" style="margin-top:12px">Montar o roteiro</button><div class="row" style="margin-top:10px"><button class="btn w sm" data-act="addblock">Escrever aqui</button><button class="btn w sm" data-act="tab" data-t="arq">Já tenho o roteiro</button></div></div>`
+   :`<div class="empty">${MASCOT}<h2>Falta a fala</h2><p class="mute">Suba qualquer arquivo (trabalho, banner, slides ou roteiro) e o Palco monta o roteiro a partir dele.</p><button class="btn g w" data-act="tab" data-t="arq" style="margin-top:12px">Subir arquivos</button><div class="row" style="margin-top:10px"><button class="btn w sm" data-act="addblock">Escrever aqui</button><button class="btn w sm" data-act="tab" data-t="arq">Já tenho o roteiro</button></div></div>`;
   const nx=p.blocos.findIndex(b=>!b.feito),off=[0,36,56,36,0,-36,-56,-36];
   const total=p.blocos.reduce((a,b)=>a+secs(b)[0],0);
   return `<div class="card row" style="margin-bottom:8px"><div style="flex:1"><b style="color:var(--head)">${p.blocos.length} blocos · cerca de ${fmt(total)}</b><div class="small mute">Estimativa por palavras (120 por minuto). Ensaie para medir de verdade.</div>${p.aviso?`<div class="notice" style="margin:8px 0 0;display:flex;gap:8px;align-items:flex-start"><span style="flex:1">${esc(p.aviso)}</span><button class="ibtn" style="width:32px;height:32px;flex:none" data-act="aviso_ok" aria-label="Fechar aviso">${ico('x')}</button></div>`:''}</div></div>
@@ -893,7 +917,7 @@ function arquivos(p){
   return Object.entries(KINDS).map(([k,v])=>`<button class="src" data-act="import" data-k="${k}"><span class="bub" style="background:${BG[v.c]};color:${FG[v.c]||'#fff'}">${ico(v.ic)}</span><span style="min-width:0"><b>${v.t} ${st[k]?'<span class="ok">✓</span>':''}</b><span>${esc(st[k]||v.d)}</span></span></button>`).join('')+
   (fontes(p).length?`<button class="btn g w" data-act="gen" style="margin-bottom:6px">${p.blocos.some(b=>b.fala)?'Seguir com o planejamento':'Montar o roteiro'}</button><p class="help" style="margin:0 0 8px">Com o que você subiu: ${esc(fontes(p).join(', '))}.</p>`:`<p class="help">Suba <b>qualquer arquivo</b> e o Palco monta fala, cola, dicas e banca.</p>`)+
   `<div class="hint">Cada título (<b>## Título</b>) do roteiro vira um bloco. Escreva <b>Dicas:</b> e <b>Banca:</b> numa linha para separar essas partes. Marque <b>[PAUSA]</b>, <b>[GESTO: …]</b> e <b>[OLHAR: …]</b>, e use <b>✂ trecho ⟧</b> para o que pode cortar.</div>
-  <div class="row" style="margin-top:8px"><button class="btn w sm" data-act="copyjson">Copiar roteiro (JSON)</button><button class="btn r w sm" data-act="delproj">Apagar</button></div>`}
+  <div class="row" style="margin-top:8px"><button class="btn w sm" data-act="copyjson">Copiar roteiro (JSON)</button></div>`}
 function apoio(p){
   if(!p.apoio)return `<div class="empty">${MASCOT}<h2>Sem trabalho escrito</h2><p class="mute">Suba o Word ou PDF para consultar e buscar trechos na hora da pergunta.</p><button class="btn g" data-act="import" data-k="trabalho" style="margin-top:12px">Subir trabalho</button></div>`;
   return `<button class="btn w sm" data-act="gen" style="margin-bottom:12px">Montar o roteiro</button><input class="search" id="q" type="search" placeholder="Buscar no trabalho (ex.: custo, método)" autocomplete="off"><div id="apo" class="apoio">${apoioList(p,'')}</div>`}
@@ -1112,7 +1136,7 @@ async function travaIOS(){
   <ol class="passos"><li>Abra este link no <b>Safari</b>. Se veio do WhatsApp ou do Instagram, escolha abrir no Safari.</li><li>Toque em <b>Compartilhar</b>.</li><li>Toque em <b>Adicionar à Tela de Início</b>.</li><li>Abra o <b>Palco</b> pelo ícone novo, na primeira vez com internet.</li></ol><div id="antigos"></div>`;
   let ps=[];try{const l=indexedDB.databases?await indexedDB.databases():[{name:'palco'}];if(l.some(d=>d.name==='palco')){await DB.init();ps=(await DB.all('p')||[]).filter(p=>p&&Array.isArray(p.blocos)&&p.blocos.length&&!p.demo)}}catch(e){}
   if(!ps.length)return;
-  $('#antigos').innerHTML=`<div class="hint"><b>Já usou o Palco aqui no Safari?</b> O app instalado começa vazio. Salve cada roteiro e, no app, importe em <b>Roteiro de fala</b>. Slides, pôster e trabalho precisam ser enviados de novo.</div>`+ps.map((p,i)=>`<button class="btn w" style="margin-top:12px" data-i="${i}">Salvar roteiro: ${esc(p.nome)}</button>`).join('');
+  $('#antigos').innerHTML=`<div class="hint"><b>Já usou o Palco aqui no Safari?</b> O app instalado começa vazio. Salve cada roteiro e, no app, importe em <b>Já tenho o roteiro pronto</b>, na aba Arquivos. Slides, pôster e trabalho precisam ser enviados de novo.</div>`+ps.map((p,i)=>`<button class="btn w" style="margin-top:12px" data-i="${i}">Salvar roteiro: ${esc(p.nome)}</button>`).join('');
   $('#antigos').onclick=e=>{const t=e.target.closest('[data-i]');if(!t)return;const p=ps[+t.dataset.i],a=document.createElement('a');a.href=URL.createObjectURL(new Blob([roteiroJSON(p)],{type:'application/json'}));a.download=(p.nome.replace(/[\\/:*?"<>|]+/g,' ').trim()||'roteiro')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}}
 
 /* ========= eventos ========= */
@@ -1124,8 +1148,19 @@ document.addEventListener('click',async e=>{
   const p=S.view.id?getP(S.view.id):null;
   switch(a){
    case'theme':{const r=document.documentElement,dk=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=dk?'light':'dark';ls.set('palco.theme',r.dataset.theme);break}
-   case'new':layer(`<h2>Nova apresentação</h2><label class="fld"><span>Nome</span><input id="n_nome" maxlength="80" placeholder="Ex.: Projeto Integrador, TCC, Pitch" autocomplete="off"></label><div class="row" style="margin-top:16px"><button class="btn w" data-act="closelayer">Cancelar</button><button class="btn g w" data-act="create">Criar</button></div>`);setTimeout(()=>$('#n_nome')?.focus(),60);break;
-   case'create':{const n=($('#n_nome').value||'').trim()||'Nova apresentação';const np=newProj(n);S.projs.push(np);await save(np);closeLayer();S.view={name:'proj',id:np.id,tab:'arq'};render();break}
+   case'new':layer(`<h2>Nova apresentação</h2><label class="fld"><span>Nome</span><input id="n_nome" maxlength="80" placeholder="Ex.: Projeto Integrador, TCC, Pitch" autocomplete="off"></label><p class="help" style="margin:12px 0 8px">Como quer começar? Dá para usar os outros caminhos depois.</p>`+
+     opt('create:criar','var(--green)','var(--ink)','check','Criar a fala a partir de um arquivo','Trabalho, banner ou slides: o Palco monta o roteiro.').replace('class="src"','class="src sel"')+
+     opt('create:escrever','var(--blue)','#fff','doc','Escrever aqui no app','Um bloco para cada parte da fala.')+
+     opt('create:organizar','var(--purple)','#fff','slides','Organizar slides ou banner','Para ver a imagem certa em cada parte.')+
+     opt('create:pronto','var(--yellow)','var(--ink)','list','Já tenho o roteiro','Escolher o arquivo com a fala pronta.')+
+     `<button class="btn w" data-act="closelayer">Cancelar</button>`);setTimeout(()=>$('#n_nome')?.focus(),60);break;
+   case'create':{const obj=d.k||'criar',n=($('#n_nome').value||'').trim()||'Nova apresentação';const np=newProj(n);np.obj=obj;
+    if(obj==='escrever')np.blocos.push(mkBlock({titulo:'Bloco 1'}));
+    S.projs.push(np);closeLayer();S.view={name:'proj',id:np.id,tab:obj==='escrever'?'trilha':'arq'};render();
+    if(obj==='escrever')editBlock(0);
+    if(obj==='pronto')pickFile('roteiro'); /* antes de qualquer await: o iPhone só abre o seletor dentro do toque */
+    await save(np);break}
+   case'dica_ok':p.dicas={...p.dicas,[d.k]:1};await save(p);render();break;
    case'demo':{const set=busy('Montando o exemplo…');const np=await makeDemo();closeLayer();S.view={name:'proj',id:np.id,tab:'trilha'};render();break}
    case'open':S.view={name:'proj',id:d.id,tab:'trilha'};render();break;
    case'home':S.view={name:'home'};render();break;
@@ -1135,8 +1170,8 @@ document.addEventListener('click',async e=>{
    case'doreplace':{const x=window.__pend;closeLayer();if(x)await applyRoteiro(x.p,x.r,x.name);break}
    case'copyjson':{const j=roteiroJSON(p);
     try{await navigator.clipboard.writeText(j);toast('Roteiro copiado. Cole em um arquivo .json para guardar.')}catch(er){layer(`<h2>Copie o roteiro</h2><p class="help">Seu navegador não deixou copiar sozinho. Selecione o texto e copie.</p><div class="fld"><textarea id="cj" rows="10" readonly>${esc(j)}</textarea></div><button class="btn g w" style="margin-top:12px" data-act="closelayer">Fechar</button>`);setTimeout(()=>$('#cj')?.select(),60)}break}
-   case'delproj':layer(`<h2>Apagar "${esc(p.nome)}"?</h2><p class="help">Roteiro, slides, pôster e trabalho saem deste aparelho. Não dá para desfazer.</p><div class="row" style="margin-top:16px"><button class="btn w" data-act="closelayer">Cancelar</button><button class="btn r w" data-act="dodel">Apagar</button></div>`);break;
-   case'dodel':{for(const k of await DB.keys('f'))if(String(k).startsWith(p.id+':')){dropUrl(k);await DB.del('f',k)}await DB.del('p',p.id);S.projs=S.projs.filter(x=>x.id!==p.id);closeLayer();S.view={name:'home'};render();break}
+   case'delproj':{const x=getP(d.id);if(!x)break;layer(`<h2 style="overflow-wrap:anywhere">Apagar "${esc(x.nome)}"?</h2><p class="help">Roteiro, slides, pôster e trabalho saem deste aparelho. Não dá para desfazer.</p><div class="row" style="margin-top:16px"><button class="btn w" data-act="closelayer">Cancelar</button><button class="btn r w" data-act="dodel" data-id="${x.id}">Apagar</button></div>`);break}
+   case'dodel':{const x=getP(d.id);if(!x)break;closeLayer();for(const k of await DB.keys('f'))if(String(k).startsWith(x.id+':')){dropUrl(k);await DB.del('f',k)}await DB.del('p',x.id);S.projs=S.projs.filter(y=>y.id!==x.id);S.view={name:'home'};render();break}
    case'addblock':{p.blocos.push(mkBlock({titulo:'Bloco '+(p.blocos.length+1)}));await save(p);S.view.tab='trilha';render();editBlock(p.blocos.length-1);break}
    case'edit':editBlock(+d.i);break;
    case'pickslide':window.__sel=+d.n;$$('#e_grid button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n==d.n));break;
