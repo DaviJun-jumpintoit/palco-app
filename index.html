@@ -343,11 +343,11 @@ function mdToBlocks(md){
 function htmlToMd(html){
   const d=new DOMParser().parseFromString(html,'text/html');const out=[];
   const inl=n=>{let s='';n.childNodes.forEach(c=>{if(c.nodeType===3)s+=c.textContent;else if(/^(STRONG|B)$/.test(c.tagName))s+='**'+inl(c)+'**';else if(/^(EM|I)$/.test(c.tagName))s+='*'+inl(c)+'*';else if(c.tagName==='BR')s+='\n';else s+=inl(c)});return s};
-  const walk=n=>n.childNodes.forEach(c=>{if(c.nodeType!==1)return;const t=c.tagName;
+  const walk=n=>n.childNodes.forEach(c=>{if(c.nodeType!==1)return;const t=c.tagName;if(n.tagName==='LI'&&!/^(UL|OL)$/.test(t))return;
     if(/^H[1-6]$/.test(t))out.push('#'.repeat(+t[1])+' '+c.textContent.trim()+'\n');
     else if(t==='P'){const s=inl(c).trim();if(s)out.push(s+'\n')}
-    else if(t==='UL'||t==='OL')c.querySelectorAll(':scope>li').forEach(li=>out.push('- '+inl(li).trim()));
-    else if(t==='TABLE')c.querySelectorAll('tr').forEach(tr=>out.push([...tr.children].map(x=>x.textContent.trim()).join(' | ')+'\n'));
+    else if(t==='UL'||t==='OL')c.querySelectorAll(':scope>li').forEach(li=>{const x=li.cloneNode(true);x.querySelectorAll('ul,ol').forEach(u=>u.remove());const s=inl(x).trim();if(s)out.push('- '+s);walk(li)});
+    else if(t==='TABLE')c.querySelectorAll('tr').forEach(tr=>out.push([...tr.children].map(x=>x.textContent.trim()).join(' | ').replace(/^#/,'| #')+'\n'));
     else walk(c)});
   walk(d.body);return out.join('\n')}
 /* texto de qualquer formato que uma IA devolva (texto, lista, objeto {pergunta,resposta}) */
@@ -375,11 +375,17 @@ const KW=/\b(objetiv|propo|resultad|conclu|mostr|m[eé]todo|metodolog|problema|p
 const SIM=/simula|estimad|estimativ|proje[cç][aãõ]|projetad|espera-se|esperamos|\bprev[eê]\b|previs[aã]o|previst|hip[oó]tese/i;
 const FONTE=/segundo|de acordo com|conforme|fonte|dados d[aoe]|pesquisa d[aoe]/i;
 const LIMI=/limita[cç]|restri[cç]|n[aã]o foi poss|n[aã]o consider/i;
-const FORA=/^(refer[eê]ncias|bibliografia|sum[aá]rio|[ií]ndice|anexos?|ap[eê]ndices?|lista de|agradecimentos|dedicat[oó]ria|ep[ií]grafe|ficha catalogr|abstract|palavras[- ]chave|keywords|resumen|r[eé]sum[eé])/i;
+const FORA=/^(fontes( citadas| consultadas)?\b|como ler|refer[eê]ncias|bibliografia|sum[aá]rio|[ií]ndice|anexos?|ap[eê]ndices?|lista de|agradecimentos|dedicat[oó]ria|ep[ií]grafe|ficha catalogr|abstract|palavras[- ]chave|keywords|resumen|r[eé]sum[eé])/i;
 function numIn(s){for(const m of String(s).matchAll(/(?:R\$\s?)?\d[\d.,]*(?:\s?(?:%|por cento|mil\b|milh[õo]es|milh[ãa]o|bilh[õo]es|reais|anos?|meses|dias|horas|pessoas|alunos|km|kg|toneladas))?/gi)){const v=m[0].replace(/[.,]$/,'').trim(),ant=String(s).slice(Math.max(0,m.index-14),m.index),dep=String(s).slice(m.index+m[0].length,m.index+m[0].length+8);
     if(/^(19|20)\d\d$/.test(v)||/^\d$/.test(v)||/(tabela|figura|quadro|gr[aá]fico|ap[eê]ndice|anexo|cap[ií]tulo|se[cç][aã]o|fase|etapa|item)\s*$/i.test(ant)||/^\s*(de\s+)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\b/i.test(dep)||/^[a-zà-ý]/i.test(dep)||/[a-zà-ý]$/i.test(ant))continue;return v}return ''}
 function frases(t){return String(t||'').replace(/\*\*|__/g,'').replace(/\s+/g,' ').replace(/([.!?…]["”»)]*)\s+(?=[A-ZÀ-Ý0-9"“(])/g,'$1\u0001').split('\u0001').map(s=>s.trim()).filter(s=>s.split(' ').length>=3&&/[a-zà-ý]/i.test(s)&&!/^(fonte|figura|tabela|quadro|gr[aá]fico)\b[^.]{0,40}[:–-]|^(dispon[ií]vel em|acesso em)|^[A-ZÀ-Ý]{3,},\s+[A-ZÀ-Ý][a-zà-ý]+/i.test(s))}
-const tituloLimpo=t=>t.replace(/\*\*/g,'').replace(/^\d+(\.\d+)*\.?\s+/,'').replace(/[\s:.]+$/,'').trim();
+/* TÍTULO EM CAIXA ALTA vira frase, com a grafia que o próprio texto usa (Geração Z, Fatec) */
+function semGrito(t,corpo=''){if(t!==t.toUpperCase()||!/[A-ZÀ-Ý]{4}/.test(t))return t;
+  const g={},mistas=String(corpo).split('\n').filter(l=>l!==l.toUpperCase()).join(' '); /* a grafia vem das linhas de texto normal */
+  for(const w of mistas.match(/[A-Za-zÀ-ÿ]+/g)||[]){const k=w.toLowerCase(),m=g[k]=g[k]||{};m[w]=(m[w]||0)+1}
+  const r=t.toLowerCase().replace(/[a-zà-ÿ]+/g,k=>g[k]?Object.entries(g[k]).sort((a,b)=>b[1]-a[1])[0][0]:k).replace(/\b(geração) ([a-z])\b/gi,(m,a,b)=>a+' '+b.toUpperCase());
+  return r.charAt(0).toUpperCase()+r.slice(1)}
+const tituloLimpo=t=>t.replace(/\*/g,'').replace(/^\d+(\.\d+)*\.?\s+/,'').replace(/[\s:.]+$/,'').trim();
 function secoes(md){
   let L=String(md||'').replace(/\r/g,'').split('\n');
   {const B=/^\*\*\s*([^*]{2,80}?)[\s:]*\*\*[\s:]*$/,lv=[...L.join('\n').matchAll(/^(#{1,6})\s/gm)].map(m=>m[1]),moda=lv.sort((a,b)=>lv.filter(x=>x===b).length-lv.filter(x=>x===a).length)[0]||'##';
@@ -391,23 +397,49 @@ function secoes(md){
   const cnt={};L.forEach(l=>{const m=l.match(/^(#{1,6})\s+\S/);if(m)cnt[m[1].length]=(cnt[m[1].length]||0)+1});
   const lvs=Object.keys(cnt).map(Number).sort((a,b)=>a-b);
   const lv=lvs.find(n=>cnt[n]>=3&&cnt[n]<=12)||lvs.find(n=>cnt[n]>=2)||lvs[0]||0;
-  const out=[];let cur=null,skip=false,pend='';
+  const out=[],gabarito=/resposta:\s*\**\s*[A-E]\b/i.test(md);let cur=null,skip=false,fora=false,pend='';
   for(const l of L){const h=l.match(/^(#{1,6})\s+(.*)$/);
-    if(h&&h[1].length<=lv){const t=tituloLimpo(h[2]);skip=FORA.test(t);cur=null;pend='';
-      if(skip)continue;if(h[1].length===lv){cur={titulo:t,txt:[]};out.push(cur)}else pend=t;continue}
-    if(skip||h)continue;
-    const s=l.trim();if(!s||/\s\|\s/.test(s))continue;
+    if(h&&/^(quadro|tabela|figura|gr[aá]fico)\s*\d/i.test(tituloLimpo(h[2])))continue; /* legenda em negrito não é seção */
+    if(h&&h[1].length<=lv){const t=semGrito(tituloLimpo(h[2]),md);skip=FORA.test(t);cur=null;pend='';
+      fora=false;if(skip)continue;if(h[1].length===lv){cur={titulo:t,txt:[],subs:[]};out.push(cur)}else pend=t;continue}
+    if(skip)continue;
+    if(h)fora=FORA.test(tituloLimpo(h[2]));else if(fora)continue;
+    if(h&&fora)continue;
+    if(h){if(cur)cur.subs.push([semGrito(tituloLimpo(h[2]),md),cur.txt.length]);continue}
+    let s=l.trim();if(!s||/\s\|\s|^\|/.test(s)||!/[a-zà-ÿ0-9]/i.test(s))continue;
+    if(gabarito){if(/^-\s*\**[A-D]\)/.test(s)&&!/resposta/i.test(s))continue;s=s.replace(/^-\s*\**E?\)?\s*\**\s*resposta:\s*[A-E]\b[.\s*]*/i,'')}
+    if(/^\W*rascunho\b/i.test(s))continue;
+    s=s.replace(/[↓↑→]\s*$/,'').replace(/(^|\s)\*(?!\*)([^*]+)\*(?!\*)/g,'$1$2').trim();if(!s)continue;
     if(!cur&&!out.length&&(s.split(/\s+/).length<=12&&!/[.!?…]$/.test(s)||s===s.toUpperCase()&&/[A-ZÀ-Ý]{4}/.test(s))){pend=pend||' ';continue} /* título e autores: não são fala */
     if(/^\**\s*(palavras[- ]chave|keywords)\b/i.test(s))continue;
-    if(!cur){cur={titulo:pend.trim()||(out.length?'Continuação':'Abertura'),txt:[]};out.push(cur)}
-    cur.txt.push(s.replace(/^[-•]\s+/,'').replace(/([^.!?…:;])$/,'$1.'))}
+    if(!cur){cur={titulo:pend.trim()||(out.length?'Continuação':'Abertura'),txt:[],subs:[]};out.push(cur)}
+    cur.txt.push(s.replace(/^[-•]\s+/,'').replace(/([^.!?…:;*])(\**)$/,'$1$2.'))}
   const uniq=a=>{const v=new Set();return a.filter(f=>{const k=norm(f).replace(/[^a-z0-9]/g,'');if(v.has(k))return false;v.add(k);return true})};
-  return out.map(x=>({titulo:x.titulo,fr:uniq(frases(x.txt.join('\n')))})).filter(x=>x.fr.length)}
+  { /* capa que virou seção (título em negrito e nomes) não é fala */
+    const t=norm(temaDe(md));if(out.length>1&&t&&norm(out[0].titulo)===t&&out[0].txt.join(' ').split(/\s+/).length<15)out.shift()}
+  return out.map(x=>{const cortes=[[x.titulo,0],...x.subs],subs=cortes.map(([t,i],k)=>({titulo:t,fr:uniq(frases(x.txt.slice(i,k+1<cortes.length?cortes[k+1][1]:undefined).join('\n')))})).filter(y=>y.fr.length);
+    return{titulo:/^(projeto integrador|faculdade|fatec|universidade|centro universit)/i.test(x.titulo)?'Abertura':x.titulo,fr:uniq(frases(x.txt.join('\n'))),subs}}).filter(x=>x.fr.length)}
 function escolher(fr,max=110){
   const sc=fr.map((s,i)=>{const w=s.split(' ').length;return{s,i,w,v:(i===0?3:0)+(i===fr.length-1?1:0)+(numIn(s)?2:0)+(KW.test(s)?2:0)+(SIM.test(s)?1:0)-(w>40?2:0)-(w<6?1:0)}});
   const pick=[];let tot=0;
   for(const x of sc.slice().sort((a,b)=>b.v-a.v||a.i-b.i)){if(pick.length&&tot+x.w>max)continue;pick.push(x);tot+=x.w;if(tot>=max*.85&&pick.length>=2)break}
   return pick.sort((a,b)=>a.i-b.i).map(x=>x.s)}
+/* tema: o título do trabalho (linhas de capa antes da primeira seção), sem nome de instituição */
+function temaDe(md){const L=String(md||'').split('\n').map(l=>l.trim()).filter(Boolean).slice(0,8);
+  for(const l of L){if(/^#{1,6}\s*(resumo|abstract|introdu|\d)/i.test(l)||/^\**\s*resumo\b/i.test(l))break;
+    const t=l.replace(/^#+\s*/,'').replace(/\*/g,'').replace(/^(atividade(\s*\d+)?\s*[:–-]?|t[ií]tulo\s*:|tema\s*:)\s*/i,'').replace(/^[“"]|[”"]$/g,'').replace(/[\s.:]+$/,'').trim(),n=t.split(/\s+/).length;
+    if(n<3||n>30||/[.!?…]\s/.test(t)||/^(projeto integrador|faculdade|fatec|universidade|centro|curso|instituto|escola|pontif|governo|secretaria|rascunho|resposta:)|\|/i.test(t))continue;
+    if(FORA.test(t)||/^#/.test(l)&&PAPEIS.some(([,re])=>re.test(t)))break;
+    if(!(/^#|^\*\*/.test(l)||t===t.toUpperCase()))continue;
+    return semGrito(t,md)}
+  return ''}
+const OBJ=/\b(o objetivo (é|foi|geral|principal|deste|desta)|objetivo geral\b|tem (como|por) objetivo|(este|esse|o presente) (artigo|trabalho|estudo|projeto) (analisa|busca|prop[õo]e|investiga|pretende|visa|apresenta))/i;
+const MET=/\b(a pesquisa (possui|utiliza|tem|é|foi)|abordagem (qualitativa|quantitativa|mista)|metodologia (utilizada|adotada|é|foi)|por meio de (revis|entrevista|question|estudo|pesquisa))/i;
+/* Word que é o trabalho (e não um roteiro pronto): sem rótulos de roteiro e com cara de documento */
+function ehTrabalho(md){if(/^\s*(?:#{1,6}\s*)?\**(fala|cola|dicas?|banca|gancho)\b\**\s*:/im.test(md))return false;
+  const sinais=[/^\W*(resumo|abstract)\b/im,/^\W*(refer[eê]ncias|bibliografia)\b/im,/palavras[- ]chave/i,/\([A-ZÀ-Ý]{3,}[^()]{0,40}(19|20)\d\d/,/resposta:\s*\**\s*[A-E]\b/i].filter(r=>r.test(md)).length;
+  const bl=mdToBlocks(md),w=bl.map(b=>b.fala.split(/\s+/).length),tot=md.split(/\s+/).length;
+  return sinais>=1&&tot>400||w.some(n=>n>350)||!bl.length&&tot>400}
 const cite=s=>'“'+(s.length>220?s.slice(0,217).trim()+'…':s)+'”';
 const FIM='Agradecemos a atenção. Ficamos à disposição para perguntas.';
 function blocosDoTrabalho(p){
@@ -417,9 +449,28 @@ function blocosDoTrabalho(p){
     const fr=ss[0].fr,k=Math.max(3,Math.min(7,Math.round(fr.join(' ').split(' ').length/150))),per=Math.ceil(fr.length/k);ss=[];
     for(let i=0;i<fr.length;i+=per){const g=fr.slice(i,i+per);ss.push({titulo:`Parte ${ss.length+1}: ${g[0].split(' ').slice(0,4).join(' ').replace(/[,.;:]$/,'')}…`,fr:g})}}
   if(ss.length>=4)ss=ss.filter(x=>!/^resumo\b/i.test(x.titulo)); /* com o trabalho inteiro, o resumo só repetiria as outras partes */
-  {const vis=new Set();ss=ss.map(x=>{const fr=x.fr.filter(f=>{const k=norm(f).replace(/[^a-z0-9]/g,'');if(vis.has(k))return false;vis.add(k);return true});return{...x,fr:fr.length?fr:x.fr.slice(0,1)}})} /* frase repetida entre partes fica só na primeira */
-  while(ss.length>12){const n=[];for(let i=0;i<ss.length;i+=2){const a=ss[i],b=ss[i+1];n.push(b?{titulo:a.titulo+' e '+b.titulo,fr:a.fr.concat(b.fr)}:a)}ss=n}
+  {const vis=new Set();ss=ss.map(x=>{const fr=x.fr.filter(f=>{const k=norm(f).replace(/[^a-z0-9]/g,'');if(vis.has(k))return false;vis.add(k);return true});const f2=fr.length?fr:x.fr.slice(0,1);return{...x,fr:f2,subs:(x.subs||[]).map(y=>({...y,fr:y.fr.filter(f=>f2.includes(f))})).filter(y=>y.fr.length)}})} /* frase repetida entre partes fica só na primeira */
   return ss}
+const nPal=fr=>fr.reduce((a,f)=>a+f.split(/\s+/).length,0);
+/* o tempo manda na estrutura: junta seções curtas quando há blocos demais, reparte as palavras pelo peso do papel
+   (o que uma seção curta não usa vai para as outras) e divide em mais blocos a seção que passaria de uma cola de uma tela */
+function ajustar(ss,min,alvo){
+  const N0=ss.length;ss=ss.map((s,i)=>({...s,papel:papelDe(s.titulo,i,N0)}));
+  const lim=Math.max(4,Math.min(14,Math.round(min*60/40)));
+  while(ss.length>lim){let j=1,m=1e9;for(let i=1;i<ss.length-1;i++){const v=nPal(ss[i].fr)+nPal(ss[i+1]?ss[i+1].fr:[])+(ss[i].papel===ss[i+1].papel?-1e4:[ss[i],ss[i+1]].filter(x=>/objetivo|metodo|resultado|conclusao/.test(x.papel)).length*1e3);if(i+1<ss.length&&v<m){m=v;j=i}}
+    const a=ss[j],b=ss[j+1],g=nPal(a.fr)>=nPal(b.fr)?a:b;ss.splice(j,2,{titulo:g.titulo,papel:g.papel,fr:a.fr.concat(b.fr),subs:[...(a.subs||[]),...(b.subs||[])]})}
+  const cota=new Map();let resto=alvo,vivos=ss.slice();
+  for(;;){const sp=vivos.reduce((a,s)=>a+PESO[s.papel],0),curtos=vivos.filter(s=>nPal(s.fr)<=resto*PESO[s.papel]/sp);
+    if(!curtos.length){vivos.forEach(s=>cota.set(s,resto*PESO[s.papel]/sp));break}
+    curtos.forEach(s=>{cota.set(s,nPal(s.fr));resto-=nPal(s.fr)});vivos=vivos.filter(s=>!curtos.includes(s));if(!vivos.length)break}
+  const out=[];
+  for(const s of ss){const c=cota.get(s),k=Math.min(8,Math.ceil(c/165),Math.floor(s.fr.length/2)||1);
+    if(k<=1){out.push({...s,max:Math.max(35,Math.round(c))});continue}
+    let g=(s.subs||[]).length>=k?s.subs:[{titulo:s.titulo,fr:s.fr}];const tot=nPal(g.flatMap(x=>x.fr)),por=tot/k,partes=[];let cur=null;
+    for(const x of g)for(const f of x.fr){if(!cur||nPal(cur.fr)>=por&&partes.length<k){cur={titulo:x.titulo,fr:[]};partes.push(cur)}cur.fr.push(f)}
+    const rep={};partes.forEach(x=>rep[x.titulo]=(rep[x.titulo]||0)+1);const v={};
+    partes.forEach(x=>{const t=x.titulo;if(rep[t]>1){v[t]=(v[t]||0)+1;x.titulo=`${t} (${v[t]} de ${rep[t]})`}out.push({titulo:x.titulo,fr:x.fr,papel:s.papel,max:Math.max(35,Math.min(170,Math.round(c*nPal(x.fr)/tot)))})})}
+  return out}
 function ligarSlide(p,titulo,texto,used){
   const st=(p.arq.slides&&p.arq.slides.txt)||[];if(!st.length)return 0;
   const tt=new Set(toks(titulo)),tk=new Set([...tt,...toks(texto)]);let best=0,n=0;
@@ -491,15 +542,15 @@ function ligarPoster(p,titulo,texto,used){
   secs.forEach((x,j)=>{if(used.has('p'+j))return;let c=0;new Set(toks(x.titulo)).forEach(w=>{if(tt.has(w))c+=2;else if(toks(texto).includes(w))c+=1});if(c>best){best=c;k=j}});
   if(best<2)return null;used.add('p'+k);return{tipo:'poster',rect:secs[k].rect,rotulo:secs[k].titulo}}
 /* ===== treinador sem IA: regras de palco por papel do bloco, tempo, tipo de apresentação. Só usa frases do trabalho. ===== */
-const PAPEIS=[['abertura',/abertura|introdu|contexto|apresenta[cç]/i],['problema',/problema|justificativa|motiva[cç]|cen[aá]rio|situa[cç]/i],['objetivo',/objetiv|hip[oó]tese|pergunta/i],
+const PAPEIS=[['referencial',/referencial|fundamenta[cç]|revis[aã]o (bibliogr|da literatura|te[oó]rica)/i],['abertura',/abertura|introdu|contexto|apresenta[cç]/i],['problema',/problema|justificativa|motiva[cç]|cen[aá]rio|situa[cç]/i],['objetivo',/objetiv|hip[oó]tese|pergunta/i],
  ['metodo',/m[eé]todo|metodolog|materia(is|l)|procediment|desenvolviment|como fizemos|proposta|solu[cç]/i],['resultado',/resultad|an[aá]lise|discuss|dados|teste/i],['limitacao',/limita/i],['conclusao',/conclus|considera[cç][oõ]es|pr[oó]ximos passos|futur/i]];
-const PESO={abertura:.7,problema:1,objetivo:.7,metodo:1,resultado:1.4,limitacao:.6,conclusao:.7,outro:1};
+const PESO={referencial:.5,abertura:.7,problema:1,objetivo:.7,metodo:1,resultado:1.4,limitacao:.6,conclusao:.7,outro:1};
 const papelDe=(t,i,n)=>{for(const[k,re]of PAPEIS)if(re.test(t))return k;return i===0?'abertura':i===n-1?'conclusao':'outro'};
-const LIGA={problema:'E por que isso é um problema?',objetivo:'Então, o que este trabalho quer resolver?',metodo:'Para chegar lá, fizemos assim.',resultado:'E o que encontramos?',limitacao:'Agora, os limites do trabalho.',conclusao:'Para fechar.'};
-const TATICA={abertura:'Comece olhando para o público, não para a tela. Diga o dado e pause 2 segundos.',problema:'Mostre por que isso importa para quem está ouvindo.',objetivo:'Diga o objetivo em uma frase só, como uma promessa.',
+const LIGA={referencial:'O que já se sabe sobre isso?',problema:'E por que isso é um problema?',objetivo:'Então, o que este trabalho quer resolver?',metodo:'Para chegar lá, fizemos assim.',resultado:'E o que encontramos?',limitacao:'Agora, os limites do trabalho.',conclusao:'Para fechar.'};
+const TATICA={referencial:'Cite só a ideia que sustenta o trabalho; o resto fica para as perguntas.',abertura:'Comece olhando para o público, não para a tela. Diga o dado e pause 2 segundos.',problema:'Mostre por que isso importa para quem está ouvindo.',objetivo:'Diga o objetivo em uma frase só, como uma promessa.',
  metodo:'Diga em uma frase como fizeram; o detalhe fica para as perguntas.',resultado:'Fale o número devagar, pause antes e depois e aponte para onde ele aparece.',limitacao:'Fale da limitação com calma: mostra honestidade, não fraqueza.',
  conclusao:'Repita a mensagem principal em uma frase e agradeça. Nada de informação nova aqui.',outro:'Uma ideia por frase e olhe para pessoas diferentes.'};
-const BANCA_PAPEL={abertura:'Por que esse tema importa agora?',problema:'Qual é a fonte desse problema?',objetivo:'Como vocês sabem se atingiram o objetivo?',metodo:'Por que esse método e não outro?',resultado:'Esse resultado vale para outros casos?',limitacao:'Como resolveriam essa limitação?',conclusao:'O que fariam diferente?',outro:'Isso foi medido?'};
+const BANCA_PAPEL={referencial:'Por que escolheram esses autores?',abertura:'Por que esse tema importa agora?',problema:'Qual é a fonte desse problema?',objetivo:'Como vocês sabem se atingiram o objetivo?',metodo:'Por que esse método e não outro?',resultado:'Esse resultado vale para outros casos?',limitacao:'Como resolveriam essa limitação?',conclusao:'O que fariam diferente?',outro:'Isso foi medido?'};
 /* frase falada: corta frase longa em pontos seguros */
 function falada(f){if(f.split(' ').length<=22)return[f];
   const m=f.match(/^(.{40,}?)(?:;\s+|,\s+(?:e|mas|pois|porque|por isso)\s+)(.{20,})$/i);if(!m)return[f];
@@ -508,15 +559,29 @@ function falada(f){if(f.split(' ').length<=22)return[f];
   const seg=m[2].charAt(0).toUpperCase()+m[2].slice(1);return[m[1].replace(/[,;]$/,'')+'.',...falada(pre?pre+m[2]:seg)]}
 const SIGLA=/\b([A-Z]{2,6})s?\b/g,NAO_SIGLA=new Set(['SP','RJ','MG','RS','PR','SC','BA','PE','CE','DF','GO','ES','PA','AM','EUA','OK','TV','ID']);
 const chaves=f=>{const n=numIn(f),ws=f.replace(/[“”"().,;:!?]/g,' ').split(/\s+/).filter(w=>w.length>=4&&!STOP.has(norm(w))&&!(n&&n.includes(w)));return(n?n+' · ':'')+ws.slice(0,n?3:4).join(' ').toLowerCase()};
+/* monta, mede o tempo de fala e corrige a quantidade de palavras até ficar perto dos minutos pedidos (ou o texto acabar) */
 function gerarLocal(p){
-  const c=cfgOf(p),ss=blocosDoTrabalho(p),N=ss.length,all=ss.flatMap(s=>s.fr),limF=all.find(s=>LIMI.test(s)),used=new Set(),explicada=new Set();
-  const pap=ss.map((s,i)=>papelDe(s.titulo,i,N)),somaP=pap.reduce((a,k)=>a+PESO[k],0),total=c.min*120;
+  const meta=cfgOf(p).min*60;let alvo=meta*1.8,melhor=null,dif=1e9;
+  for(let i=0;i<6;i++){const bl=montar(p,alvo),t=tempoDe(bl),d=Math.abs(t-meta);if(d<dif){dif=d;melhor=bl}if(d<=meta*.07)break;alvo*=Math.max(.6,Math.min(1.6,meta/t))}
+  return melhor}
+const tempoDe=bl=>bl.filter(b=>!/^Versão de 30/.test(b.titulo)).reduce((a,b)=>a+secs(b)[0],0);
+function montar(p,total){
+  const c=cfgOf(p),md=fonteTxt(p),tema=temaDe(p.apoioMd),brutas=secoes(md),doc=brutas.flatMap(s=>s.fr);
+  let base=blocosDoTrabalho(p);
+  const tem=k=>base.some((s,i)=>papelDe(s.titulo,i,base.length)===k);
+  /* esqueleto: o que não tem seção própria é buscado no texto (inclusive no resumo); o que não existe não é inventado */
+  const quiz=/resposta:\s*\**\s*[A-E]\b/i.test(md); /* lista de questões não tem "o objetivo deste trabalho" */
+  const fObj=!quiz&&!tem('objetivo')&&doc.find(f=>OBJ.test(f)),fMet=!quiz&&!tem('metodo')&&doc.find(f=>f!==fObj&&MET.test(f));
+  if(fObj||fMet)base=base.map(s=>{const fr=s.fr.filter(f=>f!==fObj&&f!==fMet);return{...s,fr:fr.length?fr:s.fr,subs:(s.subs||[]).map(x=>({...x,fr:x.fr.filter(f=>f!==fObj&&f!==fMet)})).filter(x=>x.fr.length)}});
+  if(base.length>1){const novos=[];if(fObj)novos.push({titulo:'Objetivo',fr:[fObj],subs:[]});if(fMet)novos.push({titulo:'Método',fr:[fMet],subs:[]});base.splice(1,0,...novos)}
+  const ss=ajustar(base,c.min,total),N=ss.length,all=ss.flatMap(s=>s.fr),limF=all.find(s=>LIMI.test(s)),used=new Set(),explicada=new Set();
+  const pap=ss.map(s=>s.papel);
   const iniP=new Set(ss.filter((s,i)=>['abertura','problema'].includes(pap[i])).flatMap(s=>s.fr));
   const gancho=all.filter(f=>numIn(f)&&!SIM.test(f)&&f.split(' ').length<=30).map(f=>({f,v:(iniP.has(f)?3:0)+(/problem|evas|abandon|falt|risco|aument|perd|crescim|preocup|desafio/i.test(f)?2:0)-f.split(' ').length/30})).sort((a,b)=>b.v-a.v)[0]?.f;
   const iAb=pap.indexOf('abertura');if(gancho&&iAb>=0)ss.forEach((x,j)=>{if(j!==iAb&&x.fr.includes(gancho)&&x.fr.length>1)x.fr=x.fr.filter(f=>f!==gancho)});
   const blocos=ss.map((s,i)=>{
-    const papel=pap[i],maxW=Math.max(35,Math.min(170,Math.round(total*PESO[papel]/somaP)));
-    let fr=escolher(s.fr,maxW);
+    const papel=pap[i];
+    let fr=escolher(s.fr,Math.min(170,s.max));
     if(i===iAb&&gancho)fr=[gancho,...fr.filter(f=>f!==gancho)].slice(0,Math.max(2,fr.length));
     let frases=fr.flatMap(falada);
     /* corte opcional: a frase menos importante do meio pode sair se o tempo apertar */
@@ -527,6 +592,7 @@ function gerarLocal(p){
     const num=numIn(fl);if(num){const re=new RegExp('(^|[^\\d.,])('+num.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\d])');fl=fl.replace(re,'$1**$2**')}
     if(i===iAb&&gancho&&fr[0]===gancho)fl=fl.replace(/^(.*?[.!?])(?=\s|$)/,'$1 [PAUSA]').replace(/\[PAUSA\]\s*\[PAUSA\]/,'[PAUSA]');
     if(n)fl=`[OLHAR: slide ${n}] `+fl;else if(pv)fl=`[GESTO: apontar ${pv.rotulo} no pôster] `+fl;
+    if(i===0&&tema&&!norm(fl).includes(norm(tema))){const t=`O tema é: ${tema}.`;fl=gancho&&fr[0]===gancho?fl.replace('[PAUSA]',`[PAUSA] ${t}`):`${t} ${fl}`}
     if(i===iAb&&!n&&!pv)fl='[OLHAR: público] '+fl;
     const semCit=frases.join(' ').replace(/\([^)]*\d{4}[^)]*\)/g,''),siglas=[...new Set([...semCit.matchAll(SIGLA)].map(m=>m[1]).filter(x=>!NAO_SIGLA.has(x)&&!explicada.has(x)&&!new RegExp(`[A-ZÀ-Ý]{3,}\\s+${x}\\b|\\b${x}\\s+[A-ZÀ-Ý]{3,}`).test(semCit)))].slice(0,2);siglas.forEach(x=>explicada.add(x));
     const simS=s.fr.find(x=>SIM.test(x)),numS=s.fr.find(x=>numIn(x)),fonS=s.fr.find(x=>FONTE.test(x)),porS=s.fr.find(x=>/porque|pois|devido|por isso/i.test(x));
@@ -548,6 +614,9 @@ function gerarLocal(p){
     const cola=[...new Set(frases.filter((f,k)=>k!==corte).map(chaves).filter(x=>x.length>3))].slice(0,4);
     return mkBlock({titulo:s.titulo,objetivo:{abertura:'Prender a atenção',problema:'Mostrar por que importa',objetivo:'Dizer o que o trabalho quer',metodo:'Dizer como fizeram',resultado:'Mostrar o que encontraram',limitacao:'Ser honesto sobre os limites',conclusao:'Deixar a mensagem principal',outro:''}[papel],
       fala:fl,cola:cola.length?cola:autoCola(fl),gancho:gch,dicas:dicas.join('\n'),banca:qs.join('\n'),visual:n?{tipo:'slide',n}:pv})});
+  /* fechamento sempre existe: sem conclusão no arquivo, um bloco curto que só retoma o tema */
+  if(blocos.length>1&&!pap.includes('conclusao')){blocos[blocos.length-1].gancho=LIGA.conclusao;
+    blocos.push(mkBlock({titulo:'Fechamento',objetivo:'Deixar a mensagem principal',fala:`${tema?`Falamos sobre: ${tema}. `:''}${FIM}`,cola:[tema?chaves(tema):'retomar o tema','agradecer','abrir para perguntas'],gancho:FIM,dicas:TATICA.conclusao+'\nO arquivo não traz uma conclusão: acrescente a sua em uma frase.',banca:limF?`- *Quais são as limitações?* → ${cite(limF)} (trecho do trabalho)`:`- *${BANCA_PAPEL.conclusao}* → O trabalho não informa; dizer que é uma limitação e o que fariam a seguir.`}))}
   /* feira: versão curta para repetir a cada visitante */
   if(c.tipo==='feira'&&blocos.length>=3){const res=all.find(f=>pap[ss.findIndex(s=>s.fr.includes(f))]==='resultado'&&numIn(f))||all.find(f=>numIn(f)),obj=all.find(f=>/objetiv|propo/i.test(f));
     const fr=[gancho,obj,res].filter(Boolean).filter((x,k,a)=>a.indexOf(x)===k).flatMap(falada).slice(0,4);
@@ -576,7 +645,8 @@ const PROMPT=`Você é um treinador de apresentações orais. Monte o roteiro de
 CONTEXTO
 - Tipo: {{TIPO}}
 - Tempo total: {{MIN}} minutos (cerca de {{PAL}} palavras faladas no total, 120 por minuto)
-- Quem fala: {{PESSOAS}}{{PARTE}}
+- Quem fala: {{PESSOAS}}
+- Tema: {{TEMA}}{{PARTE}}
 
 O QUE ENTREGAR
 {{NB}} blocos, na ordem da fala:
@@ -634,7 +704,7 @@ function mkPrompt(p,i,parts){
   const c=cfgOf(p),M=parts.length,nb=nBlocos(c);
   const extra=M>1?`\n- Parte: este é o trecho ${i+1} de ${M} do documento. Faça só os blocos deste trecho (cerca de ${Math.max(2,Math.round(nb/M))}).${i>0?' Não repita a abertura.':''}${i<M-1?' Não faça o fechamento.':' Termine com o fechamento.'}`:'';
   const secs=(p.arq.poster&&p.arq.poster.secs)||[];
-  const R={TIPO:TIPOS[c.tipo]||TIPOS.banca,MIN:c.min,PAL:c.min*120,PESSOAS:c.pessoas>1?`${c.pessoas} pessoas, que dividem os blocos`:'1 pessoa',PARTE:extra,NB:M>1?'Os':String(nb),
+  const R={TEMA:temaDe(p.apoioMd)||'identifique no documento',TIPO:TIPOS[c.tipo]||TIPOS.banca,MIN:c.min,PAL:c.min*120,PESSOAS:c.pessoas>1?`${c.pessoas} pessoas, que dividem os blocos`:'1 pessoa',PARTE:extra,NB:M>1?'Os':String(nb),
     QUEM:c.pessoas>1?`\n- QUEM: em cada bloco, escreva QUEM: Pessoa 1, Pessoa 2… dividindo a fala de forma equilibrada.`:'',DOCUMENTO:parts[i],SLIDES:slidesTxt(p),POSTER:secs.length?secs.map(x=>'- '+x.titulo).join('\n'):'(nenhum)'};
   return PROMPT.replace(/\{\{(\w+)\}\}/g,(m,k)=>k in R?R[k]:m)}
 /* lê a resposta da IA no formato de texto (=== BLOCO). Aproveita blocos completos se vier cortada. */
@@ -733,10 +803,10 @@ async function runImport(kind,files){
       let r;
       if(e==='json'){r=jsonToProj(lerResposta(await f.text()),p)}
       else if(e==='pptx'){r={blocos:await pptxBlocks(f),apoio:'',nome:f.name.replace(/\.pptx$/i,'')}}
-      else{const t=e==='docx'?await docxMd(f):await f.text();const bl=mdToBlocks(t);if(!bl.length)throw new Error('Não achei blocos neste texto. Use títulos (## Título) para separar cada parte da fala.');r={blocos:bl,apoio:''}}
-      closeLayer();const n=treinarRoteiro(r.blocos,p);if(n)r.msg=`Completei ${n} campos vazios com dicas de treinador. O que você escreveu ficou igual.`;
-      if(p.blocos.length&&p.blocos.some(b=>b.fala))return askReplace(p,r,f.name);
-      return applyRoteiro(p,r,f.name)}
+      else{const t=e==='docx'?await docxMd(f):await f.text();
+        if(ehTrabalho(t)){window.__rt={p,f,t};return layer(`<h2>Este arquivo parece o trabalho</h2><p class="help"><b>${esc(f.name)}</b> não tem cara de roteiro pronto. Como usar?</p><div style="margin-top:12px">${opt('rt_trabalho','var(--green)','var(--ink)','check','É o trabalho: montar a fala','O Palco acha o tema, organiza a estrutura e ajusta ao seu tempo.')}${opt('rt_pronto','var(--blue)','#fff','doc','Já é o roteiro: usar como está','Cada título vira um bloco, com o texto inteiro.')}</div><button class="btn w" data-act="closelayer">Cancelar</button>`)}
+        return roteiroPronto(p,f.name,t)}
+      return entrarRoteiro(p,r,f.name)}
     if(kind==='slides'){
       let imgs=[],total=0;
       if(e==='pdf'){const r=await pdfImages(f,{txt:true,onp:(i,n)=>set(`Página ${i} de ${n}…`)});imgs=r.imgs;total=r.total}
@@ -756,10 +826,15 @@ async function runImport(kind,files){
     if(kind==='trabalho'){
       const t=e==='docx'?await docxMd(f):e==='pdf'?await pdfText(f):await f.text();
       if(!t.trim())throw new Error('Não achei texto neste arquivo. Se for um PDF escaneado, use a versão em Word.');
-      p.apoio=t.replace(/\*\*/g,'').replace(/^#+\s*/gm,'');p.apoioMd=t;p.arq.trabalho={nome:f.name,chars:t.length};await save(p);closeLayer();
+      await guardarTrabalho(p,f,t);closeLayer();
       return proximo(p)}
   }catch(err){closeLayer();const m=(err&&err.message)||'erro';toast('Não consegui importar: '+(m.length>120?m.slice(0,120)+'…':m),7000)}
 }
+function entrarRoteiro(p,r,name){closeLayer();const n=treinarRoteiro(r.blocos,p);if(n)r.msg=`Completei ${n} campos vazios com dicas de treinador. O que você escreveu ficou igual.`;
+  if(p.blocos.some(b=>b.fala))return askReplace(p,r,name);return applyRoteiro(p,r,name)}
+function roteiroPronto(p,name,t){const bl=mdToBlocks(t);if(!bl.length){closeLayer();return toast('Não achei blocos neste texto. Use títulos (## Título) para separar cada parte da fala.',7000)}return entrarRoteiro(p,{blocos:bl,apoio:''},name)}
+async function guardarTrabalho(p,f,t){p.apoio=t.replace(/\*\*/g,'').replace(/^#+\s*/gm,'');p.apoioMd=t;p.arq.trabalho={nome:f.name,chars:t.length};
+  const tema=temaDe(t);if(tema&&/^Nova apresentação/.test(p.nome))p.nome=tema.length>80?tema.slice(0,77).trim()+'…':tema;await save(p)}
 async function resizeImg(file,max,wantDims){
   const bmp=await createImageBitmap(file).catch(()=>null);if(!bmp)throw new Error('Esse arquivo não parece ser uma imagem.');
   const s=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
@@ -854,8 +929,12 @@ function ocrReview(bt){
   ${bt.duvidas&&bt.duvidas.length?`<p class="help" style="margin-top:8px"><b>Palavras duvidosas:</b></p><div class="tags">${bt.duvidas.map(w=>`<span class="tag" style="background:var(--red-s);color:var(--red-d)">${esc(w)}</span>`).join('')}</div>`:''}
   <div class="fld"><textarea id="ocr_t" rows="12" spellcheck="true" lang="pt-BR">${esc(bt.md)}</textarea></div>
   <div class="row" style="margin-top:12px"><button class="btn w" data-act="closelayer">Cancelar</button><button class="btn g w" data-act="ocr_ok">Montar roteiro</button></div>`)}
-function avisoTempo(p,bl,msg){const t=bl.reduce((a,b)=>a+secs(b)[0],0),m=cfgOf(p).min*60;
-  return t<m*.6?`${msg} O trabalho rendeu ${fmt(t)} de fala para ${cfgOf(p).min} min: complete os blocos com suas palavras ou use a IA grátis.`:t>m*1.3?`${msg} Deu ${fmt(t)} de fala para ${cfgOf(p).min} min: corte o que tem a tesoura.`:`${msg} Cerca de ${fmt(t)} de fala. Revise do seu jeito.`}
+/* o que um bom roteiro pede e o arquivo não mostrou */
+function faltas(bl){const N=bl.length,tem=new Set(bl.map((b,i)=>papelDe(b.titulo,i,N))),txt=bl.map(b=>b.fala).join(' ');
+  return[['objetivo',OBJ,'objetivo'],['metodo',MET,'método'],['resultado',/resultad/i,'resultados']].filter(([k,re])=>!tem.has(k)&&!re.test(txt)).map(x=>x[2])}
+function avisoTempo(p,bl,msg){const t=tempoDe(bl),m=cfgOf(p).min*60,f=faltas(bl);
+  if(f.length)msg+=` Não achei no arquivo: ${f.join(', ')}. Acrescente se fizer parte do trabalho.`;
+  return t<m*.85?`${msg} O trabalho rendeu ${fmt(t)} de fala para ${cfgOf(p).min} min: complete os blocos com suas palavras ou use a IA grátis.`:t>m*1.15?`${msg} Deu ${fmt(t)} de fala para ${cfgOf(p).min} min: corte o que tem a tesoura.`:`${msg} Cerca de ${fmt(t)} de fala. Revise do seu jeito.`}
 function genApply(p,bl,name,msg){const r={blocos:bl,apoio:'',msg};if(p.blocos.some(b=>b.fala))return askReplace(p,r,name);return applyRoteiro(p,r,name)}
 function genErro(t,extra=''){layer(`<h2>Não deu certo</h2><p class="help">${esc(t)}</p>${extra}<div class="row" style="margin-top:16px"><button class="btn w" data-act="closelayer">Fechar</button><button class="btn g w" data-act="gen">Tentar outro jeito</button></div>`)}
 function iaSheet(){
@@ -1080,6 +1159,8 @@ document.addEventListener('click',async e=>{
      if(!bt.md.trim())throw new Error('Não consegui ler texto. Tente a IA grátis com a imagem.');window.__ocrAlvo=alvo;await save(p);ocrReview(bt)}
      catch(er){const m=(er&&er.message)||'';genErro(/internet|Failed|NetworkError|load/i.test(m)?'Não consegui baixar o leitor de texto. Confira a internet ou use a IA grátis com a foto do banner.':m||'Não consegui ler o banner.')}break}
    case'gen_claude':claudeGen();break;
+   case'rt_trabalho':{const x=window.__rt;if(x){await guardarTrabalho(x.p,x.f,x.t);closeLayer();proximo(x.p)}break}
+   case'rt_pronto':{const x=window.__rt;if(x)await roteiroPronto(x.p,x.f.name,x.t);break}
    case'cg_stop':window.__ctl&&window.__ctl.abort();break;
    case'cg_part':{const r=window.__cgres||[];closeLayer();if(r.length)genApply(p,completar(r,p),'gerado pelo Claude',`${r.length} blocos gerados. Revise cada um.`);break}
    case'ia_copy':{const G=window.__gen;if(!G)break;try{await navigator.clipboard.writeText(G.prompt);toast('Pedido copiado. Agora abra uma IA e cole.')}catch(er){const dd=$('#ia_d');if(dd)dd.open=true;const ta=$('#ia_p');if(ta){ta.focus();ta.select()}toast('Selecione o texto do pedido e copie.',5000)}break}
