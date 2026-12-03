@@ -1,5 +1,5 @@
-/* Palco: funciona sem internet. A versão muda a cada publicação (scripts/publicar-pages.sh troca 0478962-20261203162030). */
-const V='palco-0478962-20261203162030';
+/* Palco: funciona sem internet. A versão muda a cada publicação (scripts/publicar-pages.sh troca 5b0bbe2-20261203164002). */
+const V='palco-5b0bbe2-20261203164002';
 /* o essencial já vem na primeira visita: abrir, importar Word, PDF e PowerPoint. O leitor de foto (5 MB) fica guardado no primeiro uso. */
 const BASE=['./','manifest.webmanifest','icone-192.png','icone-512.png','apple-touch-icon.png','lib/nunito/nunito.css',
  'lib/pdf.js/3.11.174/pdf.min.js','lib/pdf.js/3.11.174/pdf.worker.min.js','lib/mammoth/1.6.0/mammoth.browser.min.js','lib/jszip/3.10.1/jszip.min.js'];

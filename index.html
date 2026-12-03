@@ -378,7 +378,7 @@ const LIMI=/limita[cç]|restri[cç]|n[aã]o foi poss|n[aã]o consider/i;
 const FORA=/^(fontes( citadas| consultadas)?\b|como ler|refer[eê]ncias|bibliografia|sum[aá]rio|[ií]ndice|anexos?|ap[eê]ndices?|lista de|agradecimentos|dedicat[oó]ria|ep[ií]grafe|ficha catalogr|abstract|palavras[- ]chave|keywords|resumen|r[eé]sum[eé])/i;
 function numIn(s){for(const m of String(s).matchAll(/(?:R\$\s?)?\d[\d.,]*(?:\s?(?:%|por cento|mil\b|milh[õo]es|milh[ãa]o|bilh[õo]es|reais|anos?|meses|dias|horas|pessoas|alunos|km|kg|toneladas))?/gi)){const v=m[0].replace(/[.,]$/,'').trim(),ant=String(s).slice(Math.max(0,m.index-14),m.index),dep=String(s).slice(m.index+m[0].length,m.index+m[0].length+8);
     if(/^(19|20)\d\d$/.test(v)||/^\d$/.test(v)||/(tabela|figura|quadro|gr[aá]fico|ap[eê]ndice|anexo|cap[ií]tulo|se[cç][aã]o|fase|etapa|item)\s*$/i.test(ant)||/^\s*(de\s+)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\b/i.test(dep)||/^[a-zà-ý]/i.test(dep)||/[a-zà-ý]$/i.test(ant))continue;return v}return ''}
-function frases(t){return String(t||'').replace(/\*\*|__/g,'').replace(/\s+/g,' ').replace(/([.!?…]["”»)]*)\s+(?=[A-ZÀ-Ý0-9"“(])/g,'$1\u0001').split('\u0001').map(s=>s.trim()).filter(s=>s.split(' ').length>=3&&/[a-zà-ý]/i.test(s)&&!/^(fonte|figura|tabela|quadro|gr[aá]fico)\b[^.]{0,40}[:–-]|^(dispon[ií]vel em|acesso em)|^[A-ZÀ-Ý]{3,},\s+[A-ZÀ-Ý][a-zà-ý]+/i.test(s))}
+function frases(t){return String(t||'').replace(/\*\*|__/g,'').replace(/\s+/g,' ').replace(/([.!?…]["”»)]*)\s+(?=[A-ZÀ-Ý0-9"“(])/g,'$1\u0001').split('\u0001').map(s=>s.trim()).filter(s=>s.split(' ').length>=3&&/[a-zà-ý]/i.test(s)&&!/^(fonte|figura|tabela|quadro|gr[aá]fico)\b[^.]{0,40}[:–-]|^(dispon[ií]vel em|acesso em)|^[A-ZÀ-Ý]{3,},\s+[A-ZÀ-Ý][a-zà-ý]+/i.test(s)).map(s=>s.replace(/^[a-eA-E]\)\s+/,''))}
 /* TÍTULO EM CAIXA ALTA vira frase, com a grafia que o próprio texto usa (Geração Z, Fatec) */
 function semGrito(t,corpo=''){if(t!==t.toUpperCase()||!/[A-ZÀ-Ý]{4}/.test(t))return t;
   const g={},mistas=String(corpo).split('\n').filter(l=>l!==l.toUpperCase()).join(' '); /* a grafia vem das linhas de texto normal */
@@ -428,7 +428,7 @@ function escolher(fr,max=110){
 function temaDe(md){const L=String(md||'').split('\n').map(l=>l.trim()).filter(Boolean).slice(0,8);
   for(const l of L){if(/^#{1,6}\s*(resumo|abstract|introdu|\d)/i.test(l)||/^\**\s*resumo\b/i.test(l))break;
     const t=l.replace(/^#+\s*/,'').replace(/\*/g,'').replace(/^(atividade(\s*\d+)?\s*[:–-]?|t[ií]tulo\s*:|tema\s*:)\s*/i,'').replace(/^[“"]|[”"]$/g,'').replace(/[\s.:]+$/,'').trim(),n=t.split(/\s+/).length;
-    if(n<3||n>30||/[.!?…]\s/.test(t)||/^(projeto integrador|faculdade|fatec|universidade|centro|curso|instituto|escola|pontif|governo|secretaria|rascunho|resposta:)|\|/i.test(t))continue;
+    if(n<3||n>30||/[.!?…]\s/.test(t)||/^(projeto integrador|faculdade|fatec|universidade|centro|curso|instituto|escola|pontif|governo|secretaria|rascunho|respostas?\b|itens\b|relat[oó]rio|lista\b|exerc[ií]cios?\b|(conjunto de )?quest[õo]es)|\d+,\s*\d+|\|/i.test(t))continue; /* linha que descreve o documento não é o tema */
     if(FORA.test(t)||/^#/.test(l)&&PAPEIS.some(([,re])=>re.test(t)))break;
     if(!(/^#|^\*\*/.test(l)||t===t.toUpperCase()))continue;
     return semGrito(t,md)}
@@ -455,7 +455,8 @@ const nPal=fr=>fr.reduce((a,f)=>a+f.split(/\s+/).length,0);
 /* o tempo manda na estrutura: junta seções curtas quando há blocos demais, reparte as palavras pelo peso do papel
    (o que uma seção curta não usa vai para as outras) e divide em mais blocos a seção que passaria de uma cola de uma tela */
 function ajustar(ss,min,alvo){
-  const N0=ss.length;ss=ss.map((s,i)=>({...s,papel:papelDe(s.titulo,i,N0)}));
+  const N0=ss.length;ss=ss.map((s,i)=>({...s,papel:papelDe(s.titulo,i,N0+1)})) /* a última seção só é conclusão se o título disser: senão entra o fechamento */
+ ;
   const lim=Math.max(4,Math.min(14,Math.round(min*60/40)));
   while(ss.length>lim){let j=1,m=1e9;for(let i=1;i<ss.length-1;i++){const v=nPal(ss[i].fr)+nPal(ss[i+1]?ss[i+1].fr:[])+(ss[i].papel===ss[i+1].papel?-1e4:[ss[i],ss[i+1]].filter(x=>/objetivo|metodo|resultado|conclusao/.test(x.papel)).length*1e3);if(i+1<ss.length&&v<m){m=v;j=i}}
     const a=ss[j],b=ss[j+1],g=nPal(a.fr)>=nPal(b.fr)?a:b;ss.splice(j,2,{titulo:g.titulo,papel:g.papel,fr:a.fr.concat(b.fr),subs:[...(a.subs||[]),...(b.subs||[])]})}
@@ -543,7 +544,7 @@ function ligarPoster(p,titulo,texto,used){
   if(best<2)return null;used.add('p'+k);return{tipo:'poster',rect:secs[k].rect,rotulo:secs[k].titulo}}
 /* ===== treinador sem IA: regras de palco por papel do bloco, tempo, tipo de apresentação. Só usa frases do trabalho. ===== */
 const PAPEIS=[['referencial',/referencial|fundamenta[cç]|revis[aã]o (bibliogr|da literatura|te[oó]rica)/i],['abertura',/abertura|introdu|contexto|apresenta[cç]/i],['problema',/problema|justificativa|motiva[cç]|cen[aá]rio|situa[cç]/i],['objetivo',/objetiv|hip[oó]tese|pergunta/i],
- ['metodo',/m[eé]todo|metodolog|materia(is|l)|procediment|desenvolviment|como fizemos|proposta|solu[cç]/i],['resultado',/resultad|an[aá]lise|discuss|dados|teste/i],['limitacao',/limita/i],['conclusao',/conclus|considera[cç][oõ]es|pr[oó]ximos passos|futur/i]];
+ ['metodo',/m[eé]todo|metodolog|materia(is|l)|procediment|desenvolviment|como fizemos|proposta|solu[cç]/i],['resultado',/resultad|an[aá]lise|discuss|dados|teste/i],['limitacao',/limita/i],['conclusao',/conclus|conclu[ií]|fechamento|encerramento|considera[cç][oõ]es|pr[oó]ximos passos|futur/i]];
 const PESO={referencial:.5,abertura:.7,problema:1,objetivo:.7,metodo:1,resultado:1.4,limitacao:.6,conclusao:.7,outro:1};
 const papelDe=(t,i,n)=>{for(const[k,re]of PAPEIS)if(re.test(t))return k;return i===0?'abertura':i===n-1?'conclusao':'outro'};
 const LIGA={referencial:'O que já se sabe sobre isso?',problema:'E por que isso é um problema?',objetivo:'Então, o que este trabalho quer resolver?',metodo:'Para chegar lá, fizemos assim.',resultado:'E o que encontramos?',limitacao:'Agora, os limites do trabalho.',conclusao:'Para fechar.'};
@@ -583,7 +584,7 @@ function montar(p,total){
     const papel=pap[i];
     let fr=escolher(s.fr,Math.min(170,s.max));
     if(i===iAb&&gancho)fr=[gancho,...fr.filter(f=>f!==gancho)].slice(0,Math.max(2,fr.length));
-    let frases=fr.flatMap(falada);
+    let frases=fr.flatMap(falada).map(f=>f.replace(/^[a-eA-E]\)\s+/,'').replace(/^[a-zà-ý]/,c=>c.toUpperCase()));
     /* corte opcional: a frase menos importante do meio pode sair se o tempo apertar */
     let corte=-1;if(frases.length>=4){let mn=1e9;frases.forEach((f,k)=>{if(k===0||k===frases.length-1)return;const v=(numIn(f)?2:0)+(KW.test(f)?2:0);if(v<mn){mn=v;corte=k}})}
     const n=ligarSlide(p,s.titulo,fr.join(' '),used),pv=n?null:ligarPoster(p,s.titulo,fr.join(' '),used);
@@ -831,6 +832,7 @@ async function runImport(kind,files){
   }catch(err){closeLayer();const m=(err&&err.message)||'erro';toast('Não consegui importar: '+(m.length>120?m.slice(0,120)+'…':m),7000)}
 }
 function entrarRoteiro(p,r,name){closeLayer();const n=treinarRoteiro(r.blocos,p);if(n)r.msg=`Completei ${n} campos vazios com dicas de treinador. O que você escreveu ficou igual.`;
+  if(n||p.cfg)r.msg=`${r.msg?r.msg+' ':''}Cerca de ${fmt(tempoDe(r.blocos))} de fala${p.cfg?` para ${cfgOf(p).min} min`:''}.`;
   if(p.blocos.some(b=>b.fala))return askReplace(p,r,name);return applyRoteiro(p,r,name)}
 function roteiroPronto(p,name,t){const bl=mdToBlocks(t);if(!bl.length){closeLayer();return toast('Não achei blocos neste texto. Use títulos (## Título) para separar cada parte da fala.',7000)}return entrarRoteiro(p,{blocos:bl,apoio:''},name)}
 async function guardarTrabalho(p,f,t){p.apoio=t.replace(/\*\*/g,'').replace(/^#+\s*/gm,'');p.apoioMd=t;p.arq.trabalho={nome:f.name,chars:t.length};
