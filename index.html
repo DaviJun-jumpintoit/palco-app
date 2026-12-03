@@ -84,7 +84,8 @@ h1.t{font-size:26px}
 .seg button[aria-selected=true]{border-color:var(--blue);background:var(--blue-s);color:var(--link)}
 /* trilha */
 .path{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 24px;position:relative}
-.step{display:flex;align-items:center;gap:14px;width:100%;max-width:340px}
+.step{display:flex;align-items:center;gap:14px;width:100%;max-width:min(340px,calc(100% - 2 * var(--zz,56px)));left:calc(var(--o,0) * var(--zz,56px))}
+@media (max-width:420px){.step{--zz:28px}}
 .node{width:72px;height:72px;border-radius:50%;border:0;border-bottom:7px solid var(--line);background:var(--surface);display:grid;place-items:center;color:var(--mute);font-weight:900;font-size:22px;flex:none;position:relative}
 .node:active{transform:translateY(4px);border-bottom-width:3px}
 .node.done{background:var(--green);border-bottom-color:var(--green-d);color:var(--ink)}
@@ -171,7 +172,8 @@ h1.t{font-size:26px}
 .ptabs button[aria-selected=true].t-banca{background:var(--red);border-color:var(--red-d);color:var(--ink)}
 .pbody{flex:1;min-height:0;overflow:auto;border-radius:18px;padding:14px 16px;border:2px solid var(--line);margin-bottom:8px;overscroll-behavior:contain;touch-action:pan-y}
 .pbody.k-fala{background:var(--blue-s);border-color:var(--line)}
-.pbody.k-cola{background:var(--surface);border-color:var(--line);display:flex;flex-direction:column;justify-content:center;gap:10px;overflow:hidden}
+.pbody.k-cola{background:var(--surface);border-color:var(--line);display:flex;flex-direction:column;justify-content:safe center;gap:10px;overflow:hidden}
+.pbody.k-cola.rola{overflow:auto;justify-content:flex-start}
 .pbody.k-dicas{background:var(--surface);border-color:var(--line)}
 .pbody.k-banca{background:var(--surface);border-color:var(--red)}
 .btitle{font-size:13px;text-transform:uppercase;letter-spacing:.7px;color:var(--mute);font-weight:900;margin:0 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -199,11 +201,15 @@ h1.t{font-size:26px}
 .zrect{position:absolute;border:3px solid var(--green-d);background:rgba(219,238,0,.25);border-radius:4px;pointer-events:none}
 .picker{touch-action:none;cursor:crosshair}
 .search{margin-bottom:12px}
+.cfg{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:8px}.cfg .fld{margin-top:8px}.cfg input,.cfg select{padding:9px 10px}
 mark{background:var(--green);color:var(--ink);border-radius:4px;padding:0 2px}
 .apoio p{margin:0 0 .8em;color:var(--text)}
 .notice{background:var(--yellow-s);border:2px solid var(--yellow);border-radius:14px;padding:10px 14px;color:var(--head);margin-bottom:12px;font-size:14px}
 .hint{background:var(--blue-s);border:2px solid var(--blue);border-radius:16px;padding:12px 14px;color:var(--head);margin:14px 0;font-size:14px}
 @media (max-height:640px){.vis img,.vis .crop{max-height:18dvh}.btn{min-height:44px}.pbody{padding:10px 12px}}
+/* iPhone no Safari (X ao 16, com as barras): menos coisa empilhada em cima, mais espaço para o texto */
+@media (max-height:780px){.focus{padding-top:4px;padding-bottom:4px;font-size:13px;margin-bottom:6px}.ptop{padding:4px 0}.ptabs button{min-height:40px}.vis img,.vis .crop{max-height:19dvh}.pfoot .btn{min-height:46px}}
+.tab-cola .vis img,.tab-cola .vis .crop,.tab-dicas .vis img,.tab-dicas .vis .crop,.tab-banca .vis img,.tab-banca .vis .crop{max-height:13dvh}
 @media (orientation:landscape) and (max-height:480px){#pres .vis{display:none}.ptop{padding:4px 0}}
 </style>
 
@@ -436,24 +442,33 @@ async function bannerPdf(file){
     if(!cur||Math.abs(Y-cur.y)>sz*.5||X<cur.x1-sz*2){cur={y:Y,x0:X,x1:X+(x.width||0),sz,t:x.str};L.push(cur)}else{cur.t+=(cur.t.endsWith(' ')||x.str.startsWith(' ')?'':' ')+x.str;cur.x1=Math.max(cur.x1,X+(x.width||0));cur.sz=Math.max(cur.sz,sz)}}
   return bannerMd(L.map(l=>({t:l.t,h:l.sz,r:[l.x0/W,1-(l.y+l.sz)/H,l.x1/W,1-l.y/H]})))}
 const needOcr=()=>lib('tesseract',CD+'tesseract.js/5.1.1/tesseract.min.js',()=>window.Tesseract);
+/* prepara a foto para o leitor: lado maior ~2800 px (letra pequena fica legível), cinza, e fundo escuro vira claro.
+   Medido em tests/ocr_medida.js: esticar o contraste piorava foto de celular (100% -> 59% das palavras), por isso não entra. */
+async function prepOcr(blob){
+  const bm=await createImageBitmap(blob),k=Math.min(2.5,2800/Math.max(bm.width,bm.height)),W=Math.round(bm.width*k),H=Math.round(bm.height*k);
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,W,H);
+  const d=x.getImageData(0,0,W,H),a=d.data;let sum=0;
+  for(let i=0;i<a.length;i+=4){const v=a[i]*.299+a[i+1]*.587+a[i+2]*.114;a[i]=a[i+1]=a[i+2]=v;sum+=v}
+  if(sum/(a.length/4)<128)for(let i=0;i<a.length;i+=4){a[i]=a[i+1]=a[i+2]=255-a[i]}
+  x.putImageData(d,0,0);return{blob:await new Promise(r=>c.toBlob(r,'image/png')),W,H}}
 async function bannerOcr(blob,onp){
-  await needOcr();const bm=await createImageBitmap(blob),W=bm.width,H=bm.height;
+  await needOcr();const pr=await prepOcr(blob),W=pr.W,H=pr.H;blob=pr.blob;
   const w=await Tesseract.createWorker('por',1,{langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/por/4.0.0_best_int',logger:m=>{if(onp&&m.status)onp(m.status,m.progress||0)}});
   try{const {data}=await w.recognize(blob);
     const L=[];
     for(const l of (data.lines||[]).filter(l=>l.confidence>35)){const h=(l.rowAttributes&&l.rowAttributes.row_height)||(l.bbox.y1-l.bbox.y0),ws=(l.words||[]).filter(w=>w.text.trim());if(!ws.length)continue;
       let seg=null;for(const w of ws){if(!seg||w.bbox.x0-seg.x1>Math.max(h*2,W*.04)){seg={t:w.text,x0:w.bbox.x0,x1:w.bbox.x1,y0:l.bbox.y0,y1:l.bbox.y1,h};L.push(seg)}else{seg.t+=' '+w.text;seg.x1=w.bbox.x1}}}
     L.forEach(g=>{g.r=[g.x0/W,g.y0/H,g.x1/W,g.y1/H]});
-    return bannerMd(L)}finally{w.terminate()}}
+    const r=bannerMd(L);r.duvidas=[...new Set((data.words||[]).filter(x=>x.confidence<70&&/[A-Za-zÀ-ý]{3}/.test(x.text)).map(x=>x.text.replace(/[^\wÀ-ý%-]/g,'')))].filter(Boolean).slice(0,30);return r}finally{w.terminate()}}
 function ligarPoster(p,titulo,texto,used){
   const secs=(p.arq.poster&&p.arq.poster.secs)||[];if(!secs.length)return null;
   const tt=new Set(toks(titulo));let best=0,k=-1;
   secs.forEach((x,j)=>{if(used.has('p'+j))return;let c=0;new Set(toks(x.titulo)).forEach(w=>{if(tt.has(w))c+=2;else if(toks(texto).includes(w))c+=1});if(c>best){best=c;k=j}});
   if(best<2)return null;used.add('p'+k);return{tipo:'poster',rect:secs[k].rect,rotulo:secs[k].titulo}}
 function gerarLocal(p){
-  const ss=blocosDoTrabalho(p),all=ss.flatMap(s=>s.fr),limF=all.find(s=>LIMI.test(s)),used=new Set();
+  const ss=blocosDoTrabalho(p),maxW=Math.max(40,Math.min(160,Math.round(cfgOf(p).min*120/Math.max(1,ss.length)))),all=ss.flatMap(s=>s.fr),limF=all.find(s=>LIMI.test(s)),used=new Set();
   return ss.map((s,i)=>{
-    const fr=escolher(s.fr),n=ligarSlide(p,s.titulo,fr.join(' '),used),pv=n?null:ligarPoster(p,s.titulo,fr.join(' '),used);
+    const fr=escolher(s.fr,maxW),n=ligarSlide(p,s.titulo,fr.join(' '),used),pv=n?null:ligarPoster(p,s.titulo,fr.join(' '),used);
     const paras=[];for(let k=0;k<fr.length;k+=2)paras.push(fr.slice(k,k+2).join(' '));
     let fl=paras.map((x,k)=>k<paras.length-1?x+' [PAUSA]':x).join('\n\n');
     const num=numIn(fl);if(num){const re=new RegExp('(^|[^\\d.,])('+num.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\d])');fl=fl.replace(re,'$1**$2**')}
@@ -473,28 +488,62 @@ function gerarLocal(p){
     return mkBlock({titulo:s.titulo,fala:fl,cola:cola.length?cola:autoCola(fl),gancho:ss[i+1]?`A seguir: ${ss[i+1].titulo}.`:FIM,dicas:dicas.join('\n'),banca:[...new Set(q)].slice(0,3).join('\n'),visual:n?{tipo:'slide',n}:pv})})}
 /* nenhum campo em branco depois de uma IA responder */
 function completar(bl,p){const ns=p&&p.arq.slides?p.arq.slides.n:0,used=new Set();return bl.map((b,i)=>{const nx=bl[i+1];if(b.visual&&b.visual.tipo==='slide'&&!ns)b.visual=null;if(!b.visual&&p)b.visual=ligarPoster(p,b.titulo,b.fala,used);if(!b.cola.length)b.cola=autoCola(b.fala);if(!b.gancho)b.gancho=nx?`A seguir: ${nx.titulo}.`:FIM;if(!b.dicas)b.dicas='Confira com o trabalho antes de apresentar.';if(!b.banca)b.banca='- *Isso foi medido?* → Conferir no trabalho; se não foi, dizer “na simulação, esperamos” (rascunho).';return b})}
-const PROMPT=`Você vai montar a cola de uma apresentação oral a partir do documento abaixo.
-Responda SOMENTE com JSON válido, sem texto antes ou depois, no formato:
+/* configuração da apresentação: deixa o pedido específico */
+const TIPOS={banca:'banca de TCC ou de projeto (professores avaliando e perguntando)',feira:'feira ou mostra com banner (visitantes passam, a fala precisa prender rápido e pode ser repetida)',aula:'seminário em sala de aula (colegas e professor)',pitch:'pitch para convencer (avaliadores ou investidores)'};
+const cfgOf=p=>Object.assign({tipo:'banca',min:10,pessoas:1},p.cfg||{});
+const nBlocos=c=>Math.max(4,Math.min(10,Math.round(c.min*60/50)));
+const PROMPT=`Você é um treinador de apresentações orais. Monte o roteiro de fala de quem vai apresentar o trabalho abaixo, pensando em ajudar essa pessoa na hora: o que dizer, o que olhar e o que responder.
 
-{"blocos":[{"titulo":"","fala":"","cola":[""],"gancho":"","dicas":"","banca":"","slide":0}]}
+CONTEXTO
+- Tipo: {{TIPO}}
+- Tempo total: {{MIN}} minutos (cerca de {{PAL}} palavras faladas no total, 120 por minuto)
+- Quem fala: {{PESSOAS}}{{PARTE}}
 
-Regras:
-- Use apenas o que está no documento. Não invente número, fonte, nome ou resultado.
-- Se algo é simulação, estimativa ou não foi medido, a fala diz "na simulação, esperamos" ou "estimativa dos autores".
-- 5 a 9 blocos, na ordem em que a pessoa deve falar. Cada fala cabe em 20 a 50 segundos (50 a 120 palavras), em português falado, frases curtas.
-- "fala": texto corrido. Use **negrito** nas 2 ou 3 ideias que não podem faltar. Marque [PAUSA] onde respirar, [GESTO: apontar o pôster] ou [OLHAR: slide] quando houver. Envolva trechos que podem ser cortados com ✂ ... ⟧.
-- "cola": 3 a 5 itens de no máximo 8 palavras.
-- "gancho": a frase que liga ao próximo bloco, entre aspas.
-- "dicas": 1 a 3 linhas de tática de palco e cuidado com o que o documento não prova.
-- "banca": 3 perguntas difíceis que a banca faria com base nos pontos fracos do texto, no formato "- *Pergunta?* → resposta apoiada no documento". Se o documento não responde, a resposta é "O trabalho não informa; dizer que é limitação".
-- "slide": número do slide que combina com o bloco, ou 0.
-- Linguagem neutra para pessoas (ex.: "Agradecemos a atenção").{{PARTE}}
+O QUE ENTREGAR
+{{NB}} blocos, na ordem da fala:
+1. Abertura que prende a atenção em 1 ou 2 frases (um dado, uma pergunta ou o problema do trabalho). Nada de apresentação longa.
+2. Problema, objetivo, método, resultados e conclusão, conforme o que o documento tiver.
+3. Fechamento com a mensagem principal em 1 frase e um agradecimento curto.
+
+REGRAS
+- Use só o que está no documento. Não invente número, fonte, nome, resultado ou citação.
+- Simulação, estimativa ou algo não medido: diga "na simulação, esperamos" ou "estimativa dos autores", nunca "comprovamos".
+- Português falado: frases curtas (até 20 palavras), voz ativa, uma ideia por frase. Explique cada termo técnico em poucas palavras na primeira vez que aparecer.
+- FALA do tamanho do TEMPO do bloco. Marque: **negrito** nas 2 ou 3 ideias que não podem faltar; [PAUSA] depois de um dado importante; [OLHAR: slide N] ou [GESTO: apontar ...] quando mostrar algo; ✂ trecho ⟧ no que pode sair se o tempo apertar.
+- COLA: 3 a 5 lembretes de até 6 palavras, para ler num relance de 2 segundos (palavra-chave e número).
+- GANCHO: a frase exata que leva ao próximo bloco.
+- DICAS: 1 a 3 dicas práticas para ESTE bloco: onde olhar, o que apontar, onde costuma travar, o que não afirmar.
+- BANCA: 2 ou 3 perguntas difíceis que fariam sobre os pontos fracos deste bloco, cada uma com resposta curta apoiada no documento. Se o documento não responde: "O trabalho não informa; dizer que é uma limitação e o que fariam a seguir."
+- OLHAR: o número do slide que combina, o nome do trecho do pôster, ou "nada".{{QUEM}}
+- Linguagem neutra para pessoas.
+
+FORMATO (obrigatório)
+Responda dentro de UM bloco de código, exatamente neste formato, sem texto antes ou depois:
+
+=== BLOCO 1: título curto
+TEMPO: 40s
+FALA:
+texto da fala
+COLA:
+- lembrete
+GANCHO: frase
+OLHAR: slide 2
+DICAS:
+- dica
+BANCA:
+- Pergunta? → resposta
+=== FIM
+
+Se a resposta for ficar longa demais, pare ao fim de um bloco completo e escreva === CONTINUA no lugar de === FIM.
 
 DOCUMENTO:
 {{DOCUMENTO}}
 
 SLIDES:
-{{SLIDES}}`;
+{{SLIDES}}
+
+TRECHOS DO PÔSTER:
+{{POSTER}}`;
 function slidesTxt(p){const s=p.arq.slides;if(!s||!s.n)return '(nenhum)';const t=s.txt||[];return Array.from({length:s.n},(_,i)=>`Slide ${i+1}: ${String(t[i]||'').replace(/\s+/g,' ').trim().slice(0,160)||'(sem texto)'}`).join('\n')}
 function partes(p,lim){
   const ss=secoes(fonteTxt(p)),src=ss.length?ss.map(s=>'## '+s.titulo+'\n'+s.fr.join(' ')):[String(fonteTxt(p))];
@@ -503,17 +552,50 @@ function partes(p,lim){
   for(const sec of src){if(sec.length<=lim){add(sec);continue}let piece='';for(const f of frases(sec)){if(piece&&piece.length+f.length+1>lim){add(piece);piece=''}piece+=(piece?' ':'')+f}if(piece)add(piece)}
   if(cur)out.push(cur);return out.length?out:['']}
 function mkPrompt(p,i,parts){
-  const M=parts.length,extra=M>1?`\n- Este é o trecho ${i+1} de ${M} do documento. Faça 2 a 4 blocos só deste trecho (isto substitui a regra de 5 a 9 blocos).${i>0?' Não repita a abertura.':''}${i<M-1?' Não faça o fechamento.':' Termine com o fechamento.'}`:'';
-  return PROMPT.split('{{PARTE}}').join(extra).split('{{DOCUMENTO}}').join(parts[i]).split('{{SLIDES}}').join(slidesTxt(p))}
+  const c=cfgOf(p),M=parts.length,nb=nBlocos(c);
+  const extra=M>1?`\n- Parte: este é o trecho ${i+1} de ${M} do documento. Faça só os blocos deste trecho (cerca de ${Math.max(2,Math.round(nb/M))}).${i>0?' Não repita a abertura.':''}${i<M-1?' Não faça o fechamento.':' Termine com o fechamento.'}`:'';
+  const secs=(p.arq.poster&&p.arq.poster.secs)||[];
+  const R={TIPO:TIPOS[c.tipo]||TIPOS.banca,MIN:c.min,PAL:c.min*120,PESSOAS:c.pessoas>1?`${c.pessoas} pessoas, que dividem os blocos`:'1 pessoa',PARTE:extra,NB:M>1?'Os':String(nb),
+    QUEM:c.pessoas>1?`\n- QUEM: em cada bloco, escreva QUEM: Pessoa 1, Pessoa 2… dividindo a fala de forma equilibrada.`:'',DOCUMENTO:parts[i],SLIDES:slidesTxt(p),POSTER:secs.length?secs.map(x=>'- '+x.titulo).join('\n'):'(nenhum)'};
+  return PROMPT.replace(/\{\{(\w+)\}\}/g,(m,k)=>k in R?R[k]:m)}
+/* lê a resposta da IA no formato de texto (=== BLOCO). Aproveita blocos completos se vier cortada. */
+function lerPlano(txt,p){
+  let s=String(txt||'').replace(/\r/g,'');const f=s.match(/```[a-z]*\n?([\s\S]*?)(```|$)/i);if(f&&/BLOCO/i.test(f[1]))s=f[1];
+  s=s.replace(/[“”]/g,'"');
+  const fim=/^\s*[#*=\s]*FIM\b/im.test(s),cont=/^\s*[#*=\s]*CONTINUA/im.test(s);
+  const partes=s.split(/^\s*[#*>\s]*=*\s*BLOCO\s*\d*\s*[:\-–—.)]*\s*/im).slice(1);
+  const LAB=/^\s*[*_#]*\s*(TEMPO|FALA|COLA|GANCHO|OLHAR|DICAS?|BANCA|QUEM|SLIDE)\s*[*_]*\s*:\s*[*_]*\s*(.*)$/i;
+  const ns=p.arq.slides?p.arq.slides.n:0,used=new Set(),bl=[];
+  partes.forEach((raw,k)=>{
+    const lines=raw.replace(/^\s*[#*=\s]*(FIM|CONTINUA)\b[\s\S]*$/im,'').split('\n');
+    const titulo=lines.shift().replace(/[*#=]/g,'').trim()||`Bloco ${k+1}`;
+    const c={};let cur=null;
+    for(const l of lines){const m=l.match(LAB);if(m){cur=m[1].toUpperCase().replace(/^DICA$/,'DICAS');c[cur]=c[cur]||[];if(m[2].trim())c[cur].push(m[2].trim());continue}if(cur&&l.trim())c[cur].push(l.trim())}
+    const j=x=>(c[x]||[]).join('\n').trim(),lista=x=>(c[x]||[]).map(y=>y.replace(/^\s*[-•*]\s*/,'').trim()).filter(Boolean);
+    const fala=(c.FALA||[]).join('\n\n').trim();if(!fala)return;
+    let visual=null;const ol=j('OLHAR')||j('SLIDE'),sm=ol.match(/slide\s*(\d+)/i)||ol.match(/^\s*(\d+)\s*$/);
+    if(sm&&+sm[1]>=1&&(!ns||+sm[1]<=ns)&&ns)visual={tipo:'slide',n:+sm[1]};
+    else if(ol&&!/^nada/i.test(ol)&&!sm)visual=ligarPoster(p,ol.replace(/^p[oô]ster\s*:?\s*/i,''),ol,used)||ligarPoster(p,titulo,fala,used);
+    const banca=lista('BANCA').map(q=>{const m=q.match(/^\*?([^*]*?\?)\*?\s*(?:→|->|:|—|–)?\s*([\s\S]*)$/);return m?`- *${m[1].trim()}* → ${m[2].trim()}`:'- '+q}).join('\n');
+    const quem=j('QUEM');
+    bl.push({b:mkBlock({titulo:quem?`${titulo} · ${quem}`:titulo,fala,cola:lista('COLA').length?lista('COLA'):autoCola(fala),gancho:j('GANCHO').replace(/^"|"$/g,''),dicas:lista('DICAS').join('\n'),banca,visual}),ok:!!(c.BANCA&&c.BANCA.length)})});
+  if(!bl.length)return null;
+  let cortado=!fim||cont;if(cortado&&bl.length&&!bl[bl.length-1].ok&&!fim)bl.pop();
+  return{blocos:bl.map(x=>x.b),cortado,prox:bl.length+1}}
+/* qualquer resposta: formato de texto (novo) ou JSON (antigo) */
+function lerIA(txt,p){
+  const pl=/BLOCO/i.test(String(txt))?lerPlano(txt,p):null;if(pl&&pl.blocos.length)return pl;
+  const bl=jsonToProj(lerResposta(txt),p).blocos.filter(b=>b.fala.trim());
+  if(!bl.length)throw new Error('A resposta veio sem fala nos blocos. Peça de novo.');return{blocos:bl,cortado:false}}
 /* lê a resposta de qualquer chat: cercas ```json, texto antes e depois, vírgula sobrando */
 function lerResposta(txt){
   let s=String(txt||'').trim();if(!s)throw new Error('Cole a resposta da IA na caixa.');
   const f=s.match(/```(?:json)?\s*([\s\S]*?)```/i);if(f)s=f[1];
   const a=s.indexOf('{'),b=s.lastIndexOf('}'),a2=s.indexOf('[');
-  if(a>=0&&b<a)throw new Error('A resposta veio cortada ou com erro no JSON. Peça de novo: "responda só com o JSON, completo".');
-  if(a<0){if(a2>=0&&s.lastIndexOf(']')>a2)s='{"blocos":'+s.slice(a2,s.lastIndexOf(']')+1)+'}';else throw new Error('A resposta não veio em JSON. Peça de novo: "responda só com o JSON".')}
+  if(a>=0&&b<a)throw new Error('A resposta não veio no formato do Palco. Copie o pedido de novo (ele mudou) e cole a resposta inteira, usando o botão “Copiar código” da IA.');
+  if(a<0){if(a2>=0&&s.lastIndexOf(']')>a2)s='{"blocos":'+s.slice(a2,s.lastIndexOf(']')+1)+'}';else throw new Error('Não achei os blocos na resposta. Confira se colou a resposta inteira da IA (botão “Copiar código”) e se usou o pedido do Palco.')}
   else s=a2>=0&&a2<a&&/^\[\s*$/.test(s.slice(a2,a))?'{"blocos":'+s.slice(a2,s.lastIndexOf(']')+1)+'}':s.slice(a,b+1);
-  let j;try{j=JSON.parse(s)}catch(e){try{j=JSON.parse(s.replace(/,\s*([}\]])/g,'$1'))}catch(e2){throw new Error('A resposta veio cortada ou com erro no JSON. Peça de novo: "responda só com o JSON, completo".')}}
+  let j;try{j=JSON.parse(s)}catch(e){try{j=JSON.parse(s.replace(/,\s*([}\]])/g,'$1'))}catch(e2){throw new Error('A resposta não veio no formato do Palco. Copie o pedido de novo (ele mudou) e cole a resposta inteira, usando o botão “Copiar código” da IA.')}}
   if(Array.isArray(j))j={blocos:j};
   if(!j||!Array.isArray(j.blocos||j.blocks)||!(j.blocos||j.blocks).length)throw new Error('Não achei a lista "blocos" no JSON. Se veio de uma IA, peça de novo com o pedido do Palco.');
   return j}
@@ -586,9 +668,9 @@ async function runImport(kind,files){
     if(kind==='poster'){
       let blob,ar;
       if(e==='pdf'){const r=await pdfImages(f,{max:1,width:1700});blob=r.imgs[0].blob;ar=r.imgs[0].h/r.imgs[0].w}
-      else{const r=await resizeImg(f,2000,true);blob=r.blob;ar=r.h/r.w}
+      else{const r=await resizeImg(f,2000,true);blob=r.blob;ar=r.h/r.w;if(f.size<20e6)await DB.put('f',p.id+':poster:orig',f)}
       let bt={md:'',secs:[]};if(e==='pdf'){try{bt=await bannerPdf(f)}catch(er){}}
-      dropUrl(p.id+':poster');await DB.put('f',p.id+':poster',blob);p.arq.poster={ar,nome:f.name,secs:bt.secs,img:e!=='pdf'};p.posterMd=bt.md;await save(p);closeLayer();
+      if(e==='pdf')await DB.del('f',p.id+':poster:orig');dropUrl(p.id+':poster');await DB.put('f',p.id+':poster',blob);p.arq.poster={ar,nome:f.name,secs:bt.secs,img:e!=='pdf'};p.posterMd=bt.md;await save(p);closeLayer();
       if(!p.blocos.some(b=>b.fala)){S.view.tab='trilha';render();return genSheet()}
       toast('Pôster salvo. Agora marque o trecho de cada bloco.');return render()}
     if(kind==='trabalho'){
@@ -648,7 +730,7 @@ function trilha(p){
   const total=p.blocos.reduce((a,b)=>a+secs(b)[0],0);
   return `<div class="card row" style="margin-bottom:8px"><div style="flex:1"><b style="color:var(--head)">${p.blocos.length} blocos · cerca de ${fmt(total)}</b><div class="small mute">Estimativa por palavras (120 por minuto). Ensaie para medir de verdade.</div></div></div>
   <div class="path">${p.blocos.map((b,i)=>{const cls=b.feito?'done':i===nx?'next':'';const s=secs(b);
-   return `<div class="step" style="position:relative;left:${off[i%8]}px;--i:${i}"><button class="node ${cls}" data-act="present" data-i="${i}" aria-label="Ensaiar: ${esc(b.titulo)}">${b.feito?ico('check'):i+1}${b.visual?`<span class="pin" title="Tem slide ou pôster">${ico('eye').replace('class="ic "','class="ic" style="width:13px;height:13px;color:#fff"')}</span>`:''}</button><div class="slab"><b>${esc(b.titulo)}</b><small>${fmt(s[0])}${b.visual?' · '+(b.visual.tipo==='slide'?'slide '+b.visual.n:'pôster'):''}</small><br><button class="ed" data-act="edit" data-i="${i}">Editar</button></div></div>`}).join('')}</div>
+   return `<div class="step" style="position:relative;--o:${off[i%8]/56};--i:${i}"><button class="node ${cls}" data-act="present" data-i="${i}" aria-label="Ensaiar: ${esc(b.titulo)}">${b.feito?ico('check'):i+1}${b.visual?`<span class="pin" title="Tem slide ou pôster">${ico('eye').replace('class="ic "','class="ic" style="width:13px;height:13px;color:#fff"')}</span>`:''}</button><div class="slab"><b>${esc(b.titulo)}</b><small>${fmt(s[0])}${b.visual?' · '+(b.visual.tipo==='slide'?'slide '+b.visual.n:'pôster'):''}</small><br><button class="ed" data-act="edit" data-i="${i}">Editar</button></div></div>`}).join('')}</div>
   <div class="row" style="gap:10px"><button class="btn w" data-act="addblock">${ico('plus')} Bloco</button><button class="btn g w" data-act="present" data-i="${nx<0?0:nx}">${nx<0?'Ensaiar de novo':nx===0?'Começar':'Continuar'}</button></div>`}
 function arquivos(p){
   const st={roteiro:p.blocos.length?`${p.blocos.length} blocos`:'',slides:p.arq.slides?`${p.arq.slides.n} slides · ${p.arq.slides.nome}`:'',poster:p.arq.poster?p.arq.poster.nome:'',trabalho:p.arq.trabalho?`${p.arq.trabalho.nome}`:''};
@@ -668,20 +750,27 @@ function apoioList(p,q){
 /* ========= gerador: telas ========= */
 const IAS=[['ChatGPT','https://chatgpt.com/'],['Gemini','https://gemini.google.com/app'],['Claude','https://claude.ai/new']];
 const opt=(act,bg,fg,ic,t,d)=>`<button class="src" data-act="${act}"><span class="bub" style="background:${bg};color:${fg}">${ico(ic)}</span><span style="min-width:0"><b>${t}</b><span>${d}</span></span></button>`;
+function cfgHTML(p){const c=cfgOf(p);
+  return `<div class="cfg"><label class="fld"><span>Tipo</span><select id="c_tipo">${[['banca','Banca'],['feira','Feira com banner'],['aula','Seminário'],['pitch','Pitch']].map(([k,l])=>`<option value="${k}"${c.tipo===k?' selected':''}>${l}</option>`).join('')}</select></label><label class="fld"><span>Minutos</span><input id="c_min" type="number" inputmode="numeric" min="1" max="60" value="${c.min}"></label><label class="fld"><span>Pessoas</span><input id="c_pes" type="number" inputmode="numeric" min="1" max="8" value="${c.pessoas}"></label></div>`}
 function genSheet(){
   const p=getP(S.view.id);if(!p)return;
   if(!temFonte(p)&&!p.arq.poster)return layer(`<h2>Gerar roteiro</h2><p class="help">Suba o trabalho escrito (Word, PDF ou texto) ou o banner. O roteiro nasce dele.</p><div class="row" style="margin-top:16px"><button class="btn w" data-act="import" data-k="poster">Subir banner</button><button class="btn g w" data-act="import" data-k="trabalho">Subir trabalho</button></div><button class="btn w" style="margin-top:10px" data-act="closelayer">Fechar</button>`);
-  if(!temFonte(p))return layer(`<h2>Gerar roteiro do banner</h2><p class="help">O Palco lê o texto de <b>${esc(p.arq.poster.nome)}</b>. Cada título do banner vira um bloco, já ligado ao trecho do pôster.</p><div style="margin-top:12px">`+
+  if(!temFonte(p))return layer(`<h2>Gerar roteiro do banner</h2><p class="help">O Palco lê o texto de <b>${esc(p.arq.poster.nome)}</b>. Cada título do banner vira um bloco, já ligado ao trecho do pôster.</p>${cfgHTML(p)}<div style="margin-top:12px">`+
    (SAMPLE?opt('gen_claude','var(--blue)','#fff','doc','Com o Claude, aqui dentro','O Claude olha o banner e escreve tudo. Usa a sua conta do Claude.'):'')+
    opt('gen_ocr','var(--green)','var(--ink)','eye','Ler o banner e montar o rascunho','Sem IA. Na primeira vez baixa cerca de 5 MB e leva uns 30 segundos.')+
    opt('gen_ia_img','var(--purple)','#fff','list','Com uma IA grátis','Copie o pedido, anexe a foto do banner no ChatGPT, Gemini ou Claude e traga a resposta.')+
    `</div><button class="btn w" data-act="closelayer">Cancelar</button>`);
   const doBanner=!p.apoio;
-  layer(`<h2>Gerar roteiro ${doBanner?'do banner':'do trabalho'}</h2><p class="help">A partir de <b>${esc(doBanner?p.arq.poster.nome:p.arq.trabalho?p.arq.trabalho.nome:'seu trabalho')}</b>${p.arq.slides?` e dos ${p.arq.slides.n} slides`:''}. Tudo fica editável depois.</p><div style="margin-top:12px">`+
+  layer(`<h2>Gerar roteiro ${doBanner?'do banner':'do trabalho'}</h2><p class="help">A partir de <b>${esc(doBanner?p.arq.poster.nome:p.arq.trabalho?p.arq.trabalho.nome:'seu trabalho')}</b>${p.arq.slides?` e dos ${p.arq.slides.n} slides`:''}. Tudo fica editável depois.</p>${cfgHTML(p)}<div style="margin-top:12px">`+
    (SAMPLE?opt('gen_claude','var(--blue)','#fff','doc','Com o Claude, aqui dentro','Escreve fala, cola, dicas e banca. Usa a sua conta do Claude.'):'')+
    opt('gen_ia','var(--purple)','#fff','list','Com uma IA grátis','Copie o pedido, cole no ChatGPT, Gemini ou Claude e traga a resposta.')+
    opt('gen_local','var(--green)','var(--ink)','check','Rascunho rápido, sem IA',`Na hora e sem internet. Usa frases do próprio ${doBanner?'banner':'trabalho'}.`)+
    `</div><button class="btn w" data-act="closelayer">Cancelar</button>`)}
+function ocrReview(bt){
+  layer(`<h2>Confira o texto lido</h2><p class="help">O leitor pode errar letras. Corrija aqui antes de montar o roteiro. Linhas com <b>##</b> são os títulos: cada uma vira um bloco.</p>
+  ${bt.duvidas&&bt.duvidas.length?`<p class="help" style="margin-top:8px"><b>Palavras duvidosas:</b></p><div class="tags">${bt.duvidas.map(w=>`<span class="tag" style="background:var(--red-s);color:var(--red-d)">${esc(w)}</span>`).join('')}</div>`:''}
+  <div class="fld"><textarea id="ocr_t" rows="12" spellcheck="true" lang="pt-BR">${esc(bt.md)}</textarea></div>
+  <div class="row" style="margin-top:12px"><button class="btn w" data-act="closelayer">Cancelar</button><button class="btn g w" data-act="ocr_ok">Montar roteiro</button></div>`)}
 function genApply(p,bl,name,msg){const r={blocos:bl,apoio:'',msg};if(p.blocos.some(b=>b.fala))return askReplace(p,r,name);return applyRoteiro(p,r,name)}
 function genErro(t,extra=''){layer(`<h2>Não deu certo</h2><p class="help">${esc(t)}</p>${extra}<div class="row" style="margin-top:16px"><button class="btn w" data-act="closelayer">Fechar</button><button class="btn g w" data-act="gen">Tentar outro jeito</button></div>`)}
 function iaSheet(){
@@ -689,7 +778,7 @@ function iaSheet(){
   if(!G){const sv=ls.get('palco.gen',null);if(sv&&sv.k===k)G=window.__gen={id:p.id,ap:sv.ap,partes:partes(p,12000),i:sv.i,res:sv.res}} /* iOS pode recarregar a página enquanto a pessoa está no app da IA */
   const img=!temFonte(p);if(img&&!(G&&G.img))G=window.__gen={id:p.id,img:1,ap:'img',partes:['(O documento é o banner na imagem anexada a esta mensagem. Leia todo o texto do banner e use só o que está nele. Se uma parte estiver ilegível, não invente.)'],i:0,res:[]};
   if(!img&&(!G||G.img||G.id!==p.id||G.ap!==p.apoio.length+':'+(p.arq.slides?p.arq.slides.n:0)))G=window.__gen={id:p.id,ap:p.apoio.length+':'+(p.arq.slides?p.arq.slides.n:0),partes:partes(p,12000),i:0,res:[]};
-  const M=G.partes.length,i=G.i,ok=G.res.filter(Boolean).length;G.prompt=mkPrompt(p,i,G.partes);
+  const M=G.partes.length,i=G.i,ok=G.res.filter(Boolean).length;G.prompt=mkPrompt(p,i,G.partes);G.contTxt=`Continue exatamente do BLOCO ${(G.res[i]||[]).length+1}, no mesmo formato e dentro de um bloco de código. Termine com === FIM.`;
   layer(`<h2>Gerar com IA grátis</h2>
   ${M>1?`<p class="notice">Seu trabalho é longo, então vamos em ${M} partes. Agora: <b>parte ${i+1} de ${M}</b>${ok?` · ${ok} pronta(s)`:''}.</p>`:''}
   <p class="help"><b>1.</b> Copie o pedido${M>1?' desta parte':''}. Ele já leva o texto do trabalho.</p>
@@ -698,15 +787,17 @@ function iaSheet(){
   <p class="help" style="margin-top:14px"><b>2.</b> Abra uma IA, cole ${G.img?'o pedido, <b>anexe a foto do banner</b>':''} e envie. Qualquer uma serve, inclusive no plano grátis.</p>
   <div class="row" style="gap:8px;margin-top:8px">${IAS.map(([n,u])=>`<a class="btn sm" style="flex:1;text-decoration:none;padding:8px 6px" href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>
   <p class="help" style="margin-top:14px"><b>3.</b> Copie a resposta inteira e cole aqui.</p>
-  <div class="fld"><textarea id="ia_r" rows="5" placeholder='Cole aqui. Começa com {"blocos"'></textarea></div>
+  <p class="help" style="margin-top:4px">Dica: use o botão <b>Copiar código</b> da resposta, não a seleção do texto.</p>
+  ${G.cont?`<p class="notice">A IA parou antes do fim. Já entraram <b>${(G.res[i]||[]).length} blocos</b>. Copie o pedido de continuação, cole <b>na mesma conversa</b> e traga a nova resposta.</p><div class="row" style="gap:8px"><button class="btn g w sm" data-act="ia_cont">Copiar “continue”</button><button class="btn w sm" data-act="ia_fim">Usar só os ${(G.res[i]||[]).length}</button></div>`:''}
+  <div class="fld"><textarea id="ia_r" rows="5" placeholder="Cole aqui. Começa com === BLOCO 1"></textarea></div>
   <p class="notice" id="ia_e" role="alert" style="border-color:var(--red);background:var(--red-s);margin-top:10px" hidden></p>
   <div class="row" style="margin-top:12px"><button class="btn w" data-act="closelayer">Fechar</button><button class="btn b w" data-act="ia_ok">${M>1?`Usar parte ${i+1}`:'Usar resposta'}</button></div>
   ${M>1&&ok?`<button class="btn w sm" style="margin-top:10px" data-act="ia_fim">Montar só com as partes prontas</button>`:''}`)}
 function iaOk(){
   const p=getP(S.view.id),G=window.__gen,e=$('#ia_e');if(!p||!G)return;
-  try{const bl=jsonToProj(lerResposta($('#ia_r').value),p).blocos.filter(b=>b.fala.trim());
-    if(!bl.length)throw new Error('A resposta veio sem fala nos blocos. Peça de novo.');
-    G.res[G.i]=bl;const falta=G.partes.findIndex((x,k)=>!G.res[k]);ls.set('palco.gen',falta<0?null:{k:p.id+':'+G.ap,ap:G.ap,i:falta,res:G.res});
+  try{const r=lerIA($('#ia_r').value,p);const bl=G.cont?(G.res[G.i]||[]).concat(r.blocos):r.blocos;
+    G.res[G.i]=bl;if(r.cortado){G.cont=r.prox=bl.length+1;ls.set('palco.gen',{k:p.id+':'+G.ap,ap:G.ap,i:G.i,res:G.res});iaSheet();return toast(`${r.blocos.length} blocos entraram. Falta o resto: peça a continuação.`,5000)}
+    G.cont=0;const falta=G.partes.findIndex((x,k)=>!G.res[k]);ls.set('palco.gen',falta<0?null:{k:p.id+':'+G.ap,ap:G.ap,i:falta,res:G.res});
     if(falta<0)return iaFim();
     G.i=falta;iaSheet();toast(`Parte pronta. Agora a parte ${falta+1}.`)}
   catch(er){e.textContent=er.message;e.hidden=false}}
@@ -721,7 +812,7 @@ async function claudeGen(){
   try{
     for(let i=0;i<M;i++){
       const {text}=await SAMPLE(mkPrompt(p,i,parts),{...(img?{images:[img]}:{}),signal:ctl.signal,onText:({text})=>{const n=(text.match(/"titulo"\s*:/g)||[]).length;set(`${M>1?`Parte ${i+1} de ${M} · `:''}${n} bloco(s) escrito(s)…`,Math.min(95,Math.round((i+Math.min(n,7)/8)/M*100)))}});
-      res.push(...jsonToProj(lerResposta(text),p).blocos.filter(b=>b.fala.trim()))}
+      res.push(...lerIA(text,p).blocos)}
     if(!res.length)throw new Error('O Claude respondeu sem blocos. Tente de novo.');
     closeLayer();genApply(p,completar(res,p),'gerado pelo Claude',`${res.length} blocos gerados pelo Claude. Revise cada um antes de ensaiar.`)}
   catch(e){
@@ -795,15 +886,17 @@ function pres(){
    :tab==='cola'?`${(b.cola&&b.cola.length?b.cola:autoCola(b.fala)).map((c,k)=>`<div class="cpill" style="--i:${k}">${inline(c)}</div>`).join('')||'<p class="mute">Sem itens na cola.</p>'}${b.gancho?`<div class="cpill hook" style="--i:${(b.cola||[]).length||3}">${inline(b.gancho)}</div>`:''}`
    :tab==='dicas'?`<div class="rich">${md(b.dicas)||'<p class="mute">Sem dicas neste bloco.</p>'}</div>`
    :`${banca(b.banca)||'<p class="mute">Sem perguntas previstas neste bloco.</p>'}`;
-  el.innerHTML=`<div class="pin-in"><div class="ptop"><button class="ibtn" data-act="leave" aria-label="Sair do ensaio">${ico('x')}</button><div class="bar" role="progressbar" aria-valuenow="${P.i+1}" aria-valuemax="${n}"><i style="width:${from}%"></i></div><button class="enx" data-act="enx" aria-pressed="${P.enx}">Enxuta</button><button class="ibtn" data-act="jump" aria-label="Lista de blocos">${ico('list')}</button></div>
+  el.innerHTML=`<div class="pin-in tab-${tab}"><div class="ptop"><button class="ibtn" data-act="leave" aria-label="Sair do ensaio">${ico('x')}</button><div class="bar" role="progressbar" aria-valuenow="${P.i+1}" aria-valuemax="${n}"><i style="width:${from}%"></i></div><button class="enx" data-act="enx" aria-pressed="${P.enx}">Enxuta</button><button class="ibtn" data-act="jump" aria-label="Lista de blocos">${ico('list')}</button></div>
   <div class="focus f-${tab}">${FOCUS[tab]}</div>${visHTML(p,b).replace('class="vis"',`class="vis an-${an}"`)}
   <div class="ptabs" role="tablist">${[['fala','Fala'],['cola','Cola'],['dicas','Dicas'],['banca','Banca']].map(([k,l])=>`<button class="t-${k}" data-act="ptab" data-t="${k}" aria-selected="${tab===k}">${l}</button>`).join('')}</div>
   <div class="pbody k-${tab} an-${an} ${tab==='cola'&&an!=='none'?'stag':''}" id="pb">${body}</div>
   <div class="pfoot"><button class="btn mid" data-act="prev" aria-label="Bloco anterior" ${P.i?'':'disabled'}>${ico('back')}</button><button class="btn g" data-act="next">${last?'Concluir':'Próximo · '+(P.i+2)+'/'+n}</button></div></div>`;
   hydrate(el);if(tab==='cola')fit();else if(tab==='fala')fitFala();
   if(from!==pct)setTimeout(()=>{const i=$('.ptop .bar i');if(i)i.style.width=pct+'%'},30)}
-function fit(){const pb=$('#pb');if(!pb)return;let z=40;pb.style.setProperty('--cz',z+'px');while(z>13&&pb.scrollHeight>pb.clientHeight+1){z-=1;pb.style.setProperty('--cz',z+'px')}}
-function fitFala(){const pb=$('#pb');if(!pb)return;let z=30;pb.style.setProperty('--fz',z+'px');while(z>19&&pb.scrollHeight>pb.clientHeight+1){z-=1;pb.style.setProperty('--fz',z+'px')}}
+function fit(){const pb=$('#pb');if(!pb)return;pb.classList.remove('rola');let z=40;pb.style.setProperty('--cz',z+'px');while(z>16&&pb.scrollHeight>pb.clientHeight+1){z-=1;pb.style.setProperty('--cz',z+'px')}if(pb.scrollHeight>pb.clientHeight+1)pb.classList.add('rola');vigiar(pb)}
+/* o slide ou o pôster carrega depois e muda o espaço: ajusta de novo */
+let RO=null,roH=0;function vigiar(pb){if(!window.ResizeObserver)return;if(!RO)RO=new ResizeObserver(es=>{const h=Math.round(es[0].contentRect.height);if(h!==roH){roH=h;requestAnimationFrame(refit)}});if(RO.__el!==pb){RO.disconnect();RO.observe(pb);RO.__el=pb;roH=Math.round(pb.clientHeight)}}
+function fitFala(){const pb=$('#pb');if(!pb)return;let z=30;pb.style.setProperty('--fz',z+'px');while(z>19&&pb.scrollHeight>pb.clientHeight+1){z-=1;pb.style.setProperty('--fz',z+'px')}vigiar(pb)}
 function nextB(){const p=P.p,b=p.blocos[P.i];if(!b.feito){b.feito=1;save(p)}
   if(P.i>=p.blocos.length-1){P.done=true;return pres()}P.i++;P.anim='next';$('#pres').scrollTop=0;pres()}
 function doneScreen(){
@@ -876,16 +969,19 @@ document.addEventListener('click',async e=>{
    case'gen':genSheet();break;
    case'gen_local':{try{const bl=gerarLocal(p);closeLayer();genApply(p,bl,'rascunho do trabalho',`${bl.length} blocos gerados do trabalho. É um rascunho: revise e reescreva do seu jeito.`)}catch(er){genErro(er.message)}break}
    case'gen_ia':case'gen_ia_img':iaSheet();break;
+   case'ocr_ok':{const t=($('#ocr_t')||{}).value||'';if(!t.trim()){toast('O texto está vazio.');break}p.posterMd=t;await save(p);try{const bl=gerarLocal(p);closeLayer();genApply(p,bl,'rascunho do banner',`${bl.length} blocos gerados do banner. É um rascunho: revise e reescreva do seu jeito.`)}catch(er){genErro(er.message)}break}
    case'gen_ocr':{const set=busy('Lendo o banner…');try{const b=await DB.get('f',p.id+':poster');if(!b)throw new Error('Não achei a imagem do banner. Suba de novo.');
-     const bt=await bannerOcr(b,(st,pr)=>set(/recogniz/.test(st)?`Lendo o texto… ${Math.round(pr*100)}%`:/load|init/.test(st)?'Preparando a leitura (só na 1ª vez demora)…':'Lendo o banner…'));
+     const ob=await DB.get('f',p.id+':poster:orig');
+     const bt=await bannerOcr(ob||b,(st,pr)=>set(/recogniz/.test(st)?`Lendo o texto… ${Math.round(pr*100)}%`:/load|init/.test(st)?'Preparando a leitura (só na 1ª vez demora)…':'Lendo o banner…'));
      if(!bt.md.trim())throw new Error('Não consegui ler texto neste banner. Tente a IA grátis com a foto.');
-     p.posterMd=bt.md;p.arq.poster.secs=bt.secs;await save(p);const bl=gerarLocal(p);closeLayer();genApply(p,bl,'rascunho do banner',`${bl.length} blocos gerados do banner. É um rascunho: revise e reescreva do seu jeito.`)}
+     p.arq.poster.secs=bt.secs;await save(p);ocrReview(bt)}
      catch(er){const m=(er&&er.message)||'';genErro(/internet|Failed|NetworkError|load/i.test(m)?'Não consegui baixar o leitor de texto. Confira a internet ou use a IA grátis com a foto do banner.':m||'Não consegui ler o banner.')}break}
    case'gen_claude':claudeGen();break;
    case'cg_stop':window.__ctl&&window.__ctl.abort();break;
    case'cg_part':{const r=window.__cgres||[];closeLayer();if(r.length)genApply(p,completar(r,p),'gerado pelo Claude',`${r.length} blocos gerados. Revise cada um.`);break}
    case'ia_copy':{const G=window.__gen;if(!G)break;try{await navigator.clipboard.writeText(G.prompt);toast('Pedido copiado. Agora abra uma IA e cole.')}catch(er){const dd=$('#ia_d');if(dd)dd.open=true;const ta=$('#ia_p');if(ta){ta.focus();ta.select()}toast('Selecione o texto do pedido e copie.',5000)}break}
    case'ia_ok':iaOk();break;
+   case'ia_cont':{const G=window.__gen;if(!G)break;try{await navigator.clipboard.writeText(G.contTxt);toast('Copiado. Cole na mesma conversa da IA.')}catch(er){layer(`<h2>Copie e cole na IA</h2><div class="fld"><textarea id="cj" rows="3" readonly>${esc(G.contTxt)}</textarea></div><button class="btn g w" style="margin-top:12px" data-act="gen_ia">Voltar</button>`);setTimeout(()=>$('#cj')?.select(),60)}break}
    case'ia_fim':iaFim();break;
    case'present':present(+d.i);break;
    case'leave':leave();break;
@@ -903,6 +999,8 @@ function restoreForm(poster){
   if(formKeep){const m={e_t:'t',e_f:'f',e_c:'c',e_g:'g',e_d:'d',e_b:'b',e_v:'v'};for(const k in m){const el=$('#'+k);if(el&&formKeep[m[k]]!=null)el.value=formKeep[m[k]]}
     const v=$('#e_v');if(v){$('#e_slide').hidden=v.value!=='slide';$('#e_post').hidden=v.value!=='poster'}}
   if(poster){const v=$('#e_v');if(v&&!$('#e_v option[value=poster]'))return;if(v){v.value='poster';$('#e_slide').hidden=true;$('#e_post').hidden=false}}}
+document.addEventListener('change',e=>{const id=e.target.id;if(!/^c_(tipo|min|pes)$/.test(id))return;const p=getP(S.view.id);if(!p)return;const c=cfgOf(p);
+  if(id==='c_tipo')c.tipo=e.target.value;if(id==='c_min')c.min=Math.max(1,Math.min(60,parseInt(e.target.value,10)||10));if(id==='c_pes')c.pessoas=Math.max(1,Math.min(8,parseInt(e.target.value,10)||1));p.cfg=c;save(p)});
 document.addEventListener('input',e=>{if(e.target.id==='q'){const p=getP(S.view.id);$('#apo').innerHTML=apoioList(p,e.target.value)}});
 /* gestos: deslizar troca de bloco; teclado */
 let sx=null,sy=null;
