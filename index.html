@@ -405,7 +405,7 @@ const cite=s=>'“'+(s.length>220?s.slice(0,217).trim()+'…':s)+'”';
 const FIM='Agradecemos a atenção. Ficamos à disposição para perguntas.';
 function blocosDoTrabalho(p){
   let ss=secoes(fonteTxt(p));
-  if(!ss.length)throw new Error('Não achei frases neste trabalho para montar a fala. Confira se o arquivo tem texto (PDF escaneado não tem).');
+  if(!ss.length)throw new Error('Não achei frases no que você subiu para montar a fala. Se for imagem ou PDF escaneado, use “Ler” ou a IA grátis; ou escreva os blocos na trilha.');
   if(ss.length===1&&ss[0].fr.length>6){ /* sem títulos: divide em partes de tamanho parecido */
     const fr=ss[0].fr,k=Math.max(3,Math.min(7,Math.round(fr.join(' ').split(' ').length/150))),per=Math.ceil(fr.length/k);ss=[];
     for(let i=0;i<fr.length;i+=per){const g=fr.slice(i,i+per);ss.push({titulo:`Parte ${ss.length+1}: ${g[0].split(' ').slice(0,4).join(' ').replace(/[,.;:]$/,'')}…`,fr:g})}}
@@ -419,8 +419,13 @@ function ligarSlide(p,titulo,texto,used){
   st.forEach((t,j)=>{if(used.has(j+1))return;let c=0;new Set(toks(t)).forEach(w=>{if(tk.has(w))c+=tt.has(w)?2:1});if(c>best){best=c;n=j+1}});
   if(best<2)return 0;used.add(n);return n}
 /* ===== banner: texto com posição. Título grande = bloco; o trecho do pôster fica ligado ao bloco ===== */
-const fonteTxt=p=>p.apoioMd||p.apoio||p.posterMd||'';
-const temFonte=p=>!!(p.apoio||p.posterMd);
+const roteiroMd=p=>p.blocos.filter(b=>b.fala).map(b=>'## '+b.titulo+'\n'+clean(b.fala).replace(/[✂⟧]/g,'')).join('\n\n');
+const fonteTxt=p=>p.apoioMd||p.apoio||p.posterMd||p.slidesMd||roteiroMd(p);
+const temFonte=p=>!!fonteTxt(p).trim();
+/* o que a pessoa subiu, para dizer de onde o roteiro nasce */
+const fontes=p=>[p.apoio&&(p.arq.trabalho?p.arq.trabalho.nome:'trabalho'),p.arq.poster&&'banner',p.arq.slides&&`${p.arq.slides.n} slides`,p.blocos.some(b=>b.fala)&&'roteiro'].filter(Boolean);
+/* sem texto (só imagem): o que dá para ler */
+const imgAlvo=p=>p.arq.poster&&!p.posterMd?'banner':p.arq.slides&&!p.slidesMd?'slides':null;
 function bannerMd(L){ /* L: linhas {t, h (altura), r:[x0,y0,x1,y1] de 0 a 1}. Cada texto vai para o título mais próximo acima dele, na mesma coluna. */
   L=L.map(l=>({...l,t:l.t.replace(/\s+/g,' ').trim()})).filter(l=>l.t.length>1&&/[A-Za-zÀ-ý]{2}/.test(l.t)).flatMap(l=>{
     const m=l.t.match(/^(\d{1,2}\s*[.)]\s*[A-ZÀ-Ý][A-ZÀ-Ý\s]+?)\s+(\d{1,2}\s*[.)]\s*[A-ZÀ-Ý][A-ZÀ-Ý\s]+)$/);if(!m)return[l];
@@ -545,7 +550,16 @@ function gerarLocal(p){
     blocos.forEach(b=>{const t=secs(b)[0];let k=Math.min(c.pessoas-1,Math.floor((acc+t/2)/tot*c.pessoas));if(k<ult)k=ult;ult=k;acc+=t;b.titulo+=` · Pessoa ${k+1}`})}
   return blocos}
 /* nenhum campo em branco depois de uma IA responder */
-function completar(bl,p){const ns=p&&p.arq.slides?p.arq.slides.n:0,used=new Set();return bl.map((b,i)=>{const nx=bl[i+1];if(b.visual&&b.visual.tipo==='slide'&&!ns)b.visual=null;if(!b.visual&&p)b.visual=ligarPoster(p,b.titulo,b.fala,used);if(!b.cola.length)b.cola=autoCola(b.fala);if(!b.gancho)b.gancho=nx?`A seguir: ${nx.titulo}.`:FIM;if(!b.dicas)b.dicas='Confira com o trabalho antes de apresentar.';if(!b.banca)b.banca='- *Isso foi medido?* → Conferir no trabalho; se não foi, dizer “na simulação, esperamos” (rascunho).';return b})}
+function completar(bl,p){const ns=p&&p.arq.slides?p.arq.slides.n:0;bl.forEach(b=>{if(b.visual&&b.visual.tipo==='slide'&&!ns)b.visual=null});ligarVisuais(bl,p);treinarRoteiro(bl,p);return bl}
+/* liga ao slide ou ao trecho do pôster os blocos que ainda não olham para nada */
+function ligarVisuais(bl,p){const used=new Set();let n=0;bl.forEach(b=>{if(b.visual)return;const t=clean(b.fala),k=ligarSlide(p,b.titulo,t,used),v=k?{tipo:'slide',n:k}:ligarPoster(p,b.titulo,t,used);if(v){b.visual=v;n++}});return n}
+/* preenche só os campos vazios, pelo papel do bloco; devolve quantos preencheu */
+function treinarRoteiro(bl,p){let n=0;const N=bl.length;
+  bl.forEach((b,i)=>{const pap=papelDe(b.titulo,i,N),vazio=k=>Array.isArray(b[k])?!b[k].length:!String(b[k]||'').trim(),put=(k,v)=>{if(vazio(k)&&v){b[k]=v;n++}};
+    put('cola',autoCola(b.fala));put('gancho',bl[i+1]?(LIGA[papelDe(bl[i+1].titulo,i+1,N)]||`Agora, ${bl[i+1].titulo.toLowerCase()}.`):FIM);
+    put('dicas',TATICA[pap]+(SIM.test(b.fala)?'\nEste trecho é simulação ou estimativa: diga “na simulação, esperamos”, nunca “comprovamos”.':''));
+    put('banca',`- *${BANCA_PAPEL[pap]}* → Conferir no trabalho; se ele não responde, dizer que é uma limitação e o que fariam a seguir.`)});
+  return n}
 /* configuração da apresentação: deixa o pedido específico */
 const TIPOS={banca:'banca de TCC ou de projeto (professores avaliando e perguntando)',feira:'feira ou mostra com banner (visitantes passam, a fala precisa prender rápido e pode ser repetida)',aula:'seminário em sala de aula (colegas e professor)',pitch:'pitch para convencer (avaliadores ou investidores)'};
 const cfgOf=p=>Object.assign({tipo:'banca',min:10,pessoas:1},p.cfg||{});
@@ -673,7 +687,8 @@ async function pdfImages(file,{max=80,width=1280,onp,txt}={}){
   const pdf=await pdfOpen(file),n=Math.min(pdf.numPages,max),out=[];
   for(let i=1;i<=n;i++){const pg=await pdf.getPage(i),v0=pg.getViewport({scale:1}),vp=pg.getViewport({scale:width/v0.width});
     const c=document.createElement('canvas');c.width=Math.round(vp.width);c.height=Math.round(vp.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
-    await pg.render({canvasContext:x,viewport:vp}).promise;let tx='';if(txt){try{tx=(await pg.getTextContent()).items.map(q=>q.str).join(' ').replace(/\s+/g,' ').trim().slice(0,400)}catch(e){}}out.push({blob:await new Promise(r=>c.toBlob(r,'image/jpeg',.84)),w:c.width,h:c.height,txt:tx});onp&&onp(i,n);pg.cleanup()}
+    await pg.render({canvasContext:x,viewport:vp}).promise;let tx='',tit='',corpo='';if(txt){try{const it=(await pg.getTextContent()).items.filter(q=>q.str.trim()),sz=q=>Math.hypot(q.transform[2],q.transform[3]),mx=Math.max(0,...it.map(sz));
+      tit=it.filter(q=>sz(q)>=mx*.9).map(q=>q.str).join(' ').replace(/\s+/g,' ').trim();corpo=it.filter(q=>sz(q)<mx*.9).map(q=>q.str+(q.hasEOL?'\n':' ')).join('').replace(/[ \t]+/g,' ').trim();tx=(tit+' '+corpo).replace(/\s+/g,' ').slice(0,400)}catch(e){}}out.push({blob:await new Promise(r=>c.toBlob(r,'image/jpeg',.84)),w:c.width,h:c.height,txt:tx,tit,corpo});onp&&onp(i,n);pg.cleanup()}
   return{imgs:out,total:pdf.numPages}}
 async function pdfText(file){const pdf=await pdfOpen(file);let t=[];for(let i=1;i<=pdf.numPages;i++){const c=await(await pdf.getPage(i)).getTextContent();t.push(c.items.map(x=>x.str).join(' ').replace(/\s+/g,' ').trim())}return t.filter(Boolean).join('\n\n')}
 async function pptxBlocks(file){
@@ -712,7 +727,7 @@ async function runImport(kind,files){
       if(e==='json'){r=jsonToProj(lerResposta(await f.text()),p)}
       else if(e==='pptx'){r={blocos:await pptxBlocks(f),apoio:'',nome:f.name.replace(/\.pptx$/i,'')}}
       else{const t=e==='docx'?await docxMd(f):await f.text();const bl=mdToBlocks(t);if(!bl.length)throw new Error('Não achei blocos neste texto. Use títulos (## Título) para separar cada parte da fala.');r={blocos:bl,apoio:''}}
-      closeLayer();
+      closeLayer();const n=treinarRoteiro(r.blocos,p);if(n)r.msg=`Completei ${n} campos vazios com dicas de treinador. O que você escreveu ficou igual.`;
       if(p.blocos.length&&p.blocos.some(b=>b.fala))return askReplace(p,r,f.name);
       return applyRoteiro(p,r,f.name)}
     if(kind==='slides'){
@@ -721,22 +736,21 @@ async function runImport(kind,files){
       else{files.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));for(const [i,fl] of files.entries()){set(`Imagem ${i+1} de ${files.length}…`);imgs.push({blob:await resizeImg(fl,1280)})}total=imgs.length}
       for(const k of await DB.keys('f'))if(String(k).startsWith(p.id+':s:')){dropUrl(k);await DB.del('f',k)}
       for(const [i,im] of imgs.entries())await DB.put('f',`${p.id}:s:${i+1}`,im.blob);
-      p.arq.slides={n:imgs.length,nome:files.length>1?files.length+' imagens':f.name,txt:imgs.map(x=>x.txt||'')};await save(p);closeLayer();
-      toast(total>imgs.length?`Importei ${imgs.length} de ${total} páginas (limite do app).`:`${imgs.length} slides prontos.`);return render()}
+      p.arq.slides={n:imgs.length,nome:files.length>1?files.length+' imagens':f.name,txt:imgs.map(x=>x.txt||'')};
+      p.slidesMd=imgs.some(x=>x.txt)?imgs.map((x,i)=>`## ${x.tit||'Slide '+(i+1)}\n${x.corpo||x.tit+'.'}`).join('\n\n'):'';await save(p);closeLayer();
+      if(total>imgs.length)toast(`Importei ${imgs.length} de ${total} páginas (limite do app).`);return proximo(p)}
     if(kind==='poster'){
       let blob,ar;
       if(e==='pdf'){const r=await pdfImages(f,{max:1,width:1700});blob=r.imgs[0].blob;ar=r.imgs[0].h/r.imgs[0].w}
       else{const r=await resizeImg(f,2000,true);blob=r.blob;ar=r.h/r.w;if(f.size<20e6)await DB.put('f',p.id+':poster:orig',f)}
       let bt={md:'',secs:[]};if(e==='pdf'){try{bt=await bannerPdf(f)}catch(er){}}
       if(e==='pdf')await DB.del('f',p.id+':poster:orig');dropUrl(p.id+':poster');await DB.put('f',p.id+':poster',blob);p.arq.poster={ar,nome:f.name,secs:bt.secs,img:e!=='pdf'};p.posterMd=bt.md;await save(p);closeLayer();
-      if(!p.blocos.some(b=>b.fala)){S.view.tab='trilha';render();return genSheet()}
-      toast('Pôster salvo. Agora marque o trecho de cada bloco.');return render()}
+      return proximo(p)}
     if(kind==='trabalho'){
       const t=e==='docx'?await docxMd(f):e==='pdf'?await pdfText(f):await f.text();
       if(!t.trim())throw new Error('Não achei texto neste arquivo. Se for um PDF escaneado, use a versão em Word.');
       p.apoio=t.replace(/\*\*/g,'').replace(/^#+\s*/gm,'');p.apoioMd=t;p.arq.trabalho={nome:f.name,chars:t.length};await save(p);closeLayer();
-      if(!p.blocos.some(b=>b.fala)){S.view.tab='trilha';render();return genSheet()}
-      toast('Trabalho salvo na aba Apoio.');S.view.tab='apoio';return render()}
+      return proximo(p)}
   }catch(err){closeLayer();const m=(err&&err.message)||'erro';toast('Não consegui importar: '+(m.length>120?m.slice(0,120)+'…':m),7000)}
 }
 async function resizeImg(file,max,wantDims){
@@ -782,8 +796,8 @@ function projHTML(p){
   return `<div class="top"><button class="back" data-act="home" aria-label="Voltar">${ico('back')}</button><div style="min-width:0"><h1 class="t" style="font-size:22px;overflow-wrap:anywhere">${esc(p.nome)}</h1></div></div><div class="seg" role="tablist">${seg}</div>`+
    (t==='trilha'?trilha(p):t==='arq'?arquivos(p):apoio(p))}
 function trilha(p){
-  if(!p.blocos.length)return (p.apoio||p.arq.poster)?`<div class="empty">${MASCOT}<h2>Falta a fala</h2><p class="mute">${p.apoio?'Seu trabalho':'Seu banner'} já está aqui. O Palco monta fala, cola, dicas e perguntas da banca a partir dele.</p><button class="btn g w" data-act="gen" style="margin-top:12px">Gerar roteiro ${p.apoio?'do trabalho':'do banner'}</button><div class="row" style="margin-top:10px"><button class="btn w sm" data-act="tab" data-t="arq">Importar pronto</button><button class="btn w sm" data-act="addblock">Escrever aqui</button></div></div>`
-   :`<div class="empty">${MASCOT}<h2>Falta a fala</h2><p class="mute">Suba o trabalho escrito e o Palco gera o roteiro. Se já tem um roteiro, importe.</p><button class="btn g w" data-act="import" data-k="trabalho" style="margin-top:12px">Subir trabalho escrito</button><div class="row" style="margin-top:10px"><button class="btn w sm" data-act="tab" data-t="arq">Importar roteiro</button><button class="btn w sm" data-act="addblock">Escrever aqui</button></div></div>`;
+  if(!p.blocos.length)return fontes(p).length?`<div class="empty">${MASCOT}<h2>Falta a fala</h2><p class="mute">Você já subiu ${esc(fontes(p).join(', '))}. O Palco monta fala, cola, dicas e perguntas da banca a partir disso.</p><button class="btn g w" data-act="gen" style="margin-top:12px">Montar o roteiro</button><div class="row" style="margin-top:10px"><button class="btn w sm" data-act="tab" data-t="arq">Importar pronto</button><button class="btn w sm" data-act="addblock">Escrever aqui</button></div></div>`
+   :`<div class="empty">${MASCOT}<h2>Falta a fala</h2><p class="mute">Suba qualquer arquivo (trabalho, banner, slides ou roteiro) e o Palco monta o roteiro a partir dele.</p><button class="btn g w" data-act="tab" data-t="arq" style="margin-top:12px">Subir arquivos</button><div class="row" style="margin-top:10px"><button class="btn w sm" data-act="tab" data-t="arq">Importar roteiro</button><button class="btn w sm" data-act="addblock">Escrever aqui</button></div></div>`;
   const nx=p.blocos.findIndex(b=>!b.feito),off=[0,36,56,36,0,-36,-56,-36];
   const total=p.blocos.reduce((a,b)=>a+secs(b)[0],0);
   return `<div class="card row" style="margin-bottom:8px"><div style="flex:1"><b style="color:var(--head)">${p.blocos.length} blocos · cerca de ${fmt(total)}</b><div class="small mute">Estimativa por palavras (120 por minuto). Ensaie para medir de verdade.</div>${p.aviso?`<div class="notice" style="margin:8px 0 0;display:flex;gap:8px;align-items:flex-start"><span style="flex:1">${esc(p.aviso)}</span><button class="ibtn" style="width:32px;height:32px;flex:none" data-act="aviso_ok" aria-label="Fechar aviso">${ico('x')}</button></div>`:''}</div></div>
@@ -793,12 +807,12 @@ function trilha(p){
 function arquivos(p){
   const st={roteiro:p.blocos.length?`${p.blocos.length} blocos`:'',slides:p.arq.slides?`${p.arq.slides.n} slides · ${p.arq.slides.nome}`:'',poster:p.arq.poster?p.arq.poster.nome:'',trabalho:p.arq.trabalho?`${p.arq.trabalho.nome}`:''};
   return Object.entries(KINDS).map(([k,v])=>`<button class="src" data-act="import" data-k="${k}"><span class="bub" style="background:${BG[v.c]};color:${FG[v.c]||'#fff'}">${ico(v.ic)}</span><span style="min-width:0"><b>${v.t} ${st[k]?'<span class="ok">✓</span>':''}</b><span>${esc(st[k]||v.d)}</span></span></button>`).join('')+
-  (p.apoio||p.arq.poster?`<button class="btn g w" data-act="gen" style="margin-bottom:6px">Gerar roteiro ${p.apoio?'do trabalho':'do banner'}</button><p class="help" style="margin:0 0 8px">Fala, cola, dicas e banca a partir de ${esc(p.apoio?(p.arq.trabalho?p.arq.trabalho.nome:'seu trabalho'):p.arq.poster.nome)}${p.arq.slides?', ligadas aos slides':''}.</p>`:`<p class="help">Suba o <b>trabalho escrito</b> ou o <b>banner</b> e o Palco gera fala, cola, dicas e banca.</p>`)+
+  (fontes(p).length?`<button class="btn g w" data-act="gen" style="margin-bottom:6px">${p.blocos.some(b=>b.fala)?'Seguir com o planejamento':'Montar o roteiro'}</button><p class="help" style="margin:0 0 8px">Com o que você subiu: ${esc(fontes(p).join(', '))}.</p>`:`<p class="help">Suba <b>qualquer arquivo</b> e o Palco monta fala, cola, dicas e banca.</p>`)+
   `<div class="hint">Cada título (<b>## Título</b>) do roteiro vira um bloco. Escreva <b>Dicas:</b> e <b>Banca:</b> numa linha para separar essas partes. Marque <b>[PAUSA]</b>, <b>[GESTO: …]</b> e <b>[OLHAR: …]</b>, e use <b>✂ trecho ⟧</b> para o que pode cortar.</div>
   <div class="row" style="margin-top:8px"><button class="btn w sm" data-act="copyjson">Copiar roteiro (JSON)</button><button class="btn r w sm" data-act="delproj">Apagar</button></div>`}
 function apoio(p){
   if(!p.apoio)return `<div class="empty">${MASCOT}<h2>Sem trabalho escrito</h2><p class="mute">Suba o Word ou PDF para consultar e buscar trechos na hora da pergunta.</p><button class="btn g" data-act="import" data-k="trabalho" style="margin-top:12px">Subir trabalho</button></div>`;
-  return `<button class="btn w sm" data-act="gen" style="margin-bottom:12px">Gerar roteiro deste trabalho</button><input class="search" id="q" type="search" placeholder="Buscar no trabalho (ex.: custo, método)" autocomplete="off"><div id="apo" class="apoio">${apoioList(p,'')}</div>`}
+  return `<button class="btn w sm" data-act="gen" style="margin-bottom:12px">Montar o roteiro</button><input class="search" id="q" type="search" placeholder="Buscar no trabalho (ex.: custo, método)" autocomplete="off"><div id="apo" class="apoio">${apoioList(p,'')}</div>`}
 function apoioList(p,q){
   const ps=p.apoio.split(/\n{1,}/).map(s=>s.trim()).filter(Boolean);q=q.trim().toLowerCase();
   const m=q?ps.filter(s=>s.toLowerCase().includes(q)):ps;if(!m.length)return '<p class="mute">Nada encontrado.</p>';
@@ -807,22 +821,26 @@ function apoioList(p,q){
 
 /* ========= gerador: telas ========= */
 const IAS=[['ChatGPT','https://chatgpt.com/'],['Gemini','https://gemini.google.com/app'],['Claude','https://claude.ai/new']];
-const opt=(act,bg,fg,ic,t,d)=>`<button class="src" data-act="${act}"><span class="bub" style="background:${bg};color:${fg}">${ico(ic)}</span><span style="min-width:0"><b>${t}</b><span>${d}</span></span></button>`;
+const opt=(act,bg,fg,ic,t,d)=>{const[a,k]=act.split(':');return `<button class="src" data-act="${a}"${k?` data-k="${k}"`:''}>`+`<span class="bub" style="background:${bg};color:${fg}">${ico(ic)}</span><span style="min-width:0"><b>${t}</b><span>${d}</span></span></button>`};
 function cfgHTML(p){const c=cfgOf(p);
   return `<div class="cfg"><label class="fld"><span>Tipo</span><select id="c_tipo">${[['banca','Banca'],['feira','Feira com banner'],['aula','Seminário'],['pitch','Pitch']].map(([k,l])=>`<option value="${k}"${c.tipo===k?' selected':''}>${l}</option>`).join('')}</select></label><label class="fld"><span>Minutos</span><input id="c_min" type="number" inputmode="numeric" min="1" max="60" value="${c.min}"></label><label class="fld"><span>Pessoas</span><input id="c_pes" type="number" inputmode="numeric" min="1" max="8" value="${c.pessoas}"></label></div>`}
+function proximo(p){S.view.tab='trilha';render();genSheet()}
 function genSheet(){
   const p=getP(S.view.id);if(!p)return;
-  if(!temFonte(p)&&!p.arq.poster)return layer(`<h2>Gerar roteiro</h2><p class="help">Suba o trabalho escrito (Word, PDF ou texto) ou o banner. O roteiro nasce dele.</p><div class="row" style="margin-top:16px"><button class="btn w" data-act="import" data-k="poster">Subir banner</button><button class="btn g w" data-act="import" data-k="trabalho">Subir trabalho</button></div><button class="btn w" style="margin-top:10px" data-act="closelayer">Fechar</button>`);
-  if(!temFonte(p))return layer(`<h2>Gerar roteiro do banner</h2><p class="help">O Palco lê o texto de <b>${esc(p.arq.poster.nome)}</b>. Cada título do banner vira um bloco, já ligado ao trecho do pôster.</p>${cfgHTML(p)}<div style="margin-top:12px">`+
-   (SAMPLE?opt('gen_claude','var(--blue)','#fff','doc','Com o Claude, aqui dentro','O Claude olha o banner e escreve tudo. Usa a sua conta do Claude.'):'')+
-   opt('gen_ocr','var(--green)','var(--ink)','eye','Ler o banner e montar com treinador','Sem IA. Na primeira vez baixa cerca de 5 MB e leva uns 30 segundos; depois você confere o texto lido.')+
-   opt('gen_ia_img','var(--purple)','#fff','list','Com uma IA grátis','Copie o pedido, anexe a foto do banner no ChatGPT, Gemini ou Claude e traga a resposta.')+
+  const tem=p.blocos.some(b=>b.fala),lig=tem&&p.blocos.some(b=>!b.visual)&&((p.arq.slides&&(p.arq.slides.txt||[]).some(Boolean))||(p.arq.poster&&(p.arq.poster.secs||[]).length));
+  const seguir=tem?`<p class="notice" style="margin-top:10px">Você já tem <b>${p.blocos.length} blocos</b>. Pode seguir com eles ou montar de novo.</p>`+opt('irtrilha','var(--blue)','#fff','eye','Seguir com o roteiro atual','Ir para a trilha e ensaiar.')+(lig?opt('gen_ligar','var(--purple)','#fff','slides','Ligar os blocos aos slides e ao pôster','Cada bloco passa a mostrar o slide ou o trecho que combina com ele.'):'')+(!p.blocos.some(b=>!b.cola.length||!b.gancho||!b.dicas||!b.banca)?'':opt('gen_completar','var(--green)','var(--ink)','check','Completar com treinador','Preenche só os campos vazios (cola, dicas, banca, ligações). O que você escreveu fica igual.')):'';
+  if(!fontes(p).length)return layer(`<h2>Montar o roteiro</h2><p class="help">Suba pelo menos um arquivo: trabalho escrito, banner, slides ou um roteiro pronto. O Palco monta a partir do que tiver.</p><div style="margin-top:12px">${Object.entries(KINDS).map(([k,v])=>opt('import:'+k,BG[v.c],FG[v.c]||'#fff',v.ic,v.t,v.d)).join('')}</div><button class="btn w" data-act="closelayer">Fechar</button>`);
+  const alvo=imgAlvo(p);
+  if(!temFonte(p))return layer(`<h2>Montar o roteiro ${alvo==='banner'?'do banner':'dos slides'}</h2><p class="help">${alvo==='banner'?`O Palco lê o texto de <b>${esc(p.arq.poster.nome)}</b>. Cada título do banner vira um bloco, já ligado ao trecho do pôster.`:`Os slides são imagens: o Palco lê o texto de cada um. Cada slide vira um bloco, ligado a ele.`}</p>${cfgHTML(p)}<div style="margin-top:12px">`+
+   (SAMPLE?opt('gen_claude','var(--blue)','#fff','doc','Com o Claude, aqui dentro',`O Claude olha ${alvo==='banner'?'o banner':'os slides'} e escreve tudo. Usa a sua conta do Claude.`):'')+
+   opt('gen_ocr','var(--green)','var(--ink)','eye',`Ler ${alvo==='banner'?'o banner':'os slides'} e montar com treinador`,'Sem IA. Na primeira vez baixa cerca de 5 MB; depois você confere o texto lido.')+
+   opt('gen_ia_img','var(--purple)','#fff','list','Com uma IA grátis',`Copie o pedido, anexe ${alvo==='banner'?'a foto do banner':'os slides (PDF ou imagens)'} no ChatGPT, Gemini ou Claude e traga a resposta.`)+
    `</div><button class="btn w" data-act="closelayer">Cancelar</button>`);
-  const doBanner=!p.apoio;
-  layer(`<h2>Gerar roteiro ${doBanner?'do banner':'do trabalho'}</h2><p class="help">A partir de <b>${esc(doBanner?p.arq.poster.nome:p.arq.trabalho?p.arq.trabalho.nome:'seu trabalho')}</b>${p.arq.slides?` e dos ${p.arq.slides.n} slides`:''}. Tudo fica editável depois.</p>${cfgHTML(p)}<div style="margin-top:12px">`+
+  const de=fontes(p).filter(x=>x!=='roteiro'||!p.apoio&&!p.posterMd&&!p.slidesMd);
+  layer(`<h2>Montar o roteiro</h2><p class="help">A partir de <b>${esc(de.join(', '))}</b>. Tudo fica editável depois.</p>${seguir}${cfgHTML(p)}<div style="margin-top:12px">`+
    (SAMPLE?opt('gen_claude','var(--blue)','#fff','doc','Com o Claude, aqui dentro','Escreve fala, cola, dicas e banca. Usa a sua conta do Claude.'):'')+
    opt('gen_ia','var(--purple)','#fff','list','Com uma IA grátis','Copie o pedido, cole no ChatGPT, Gemini ou Claude e traga a resposta.')+
-   opt('gen_local','var(--green)','var(--ink)','check','Rascunho com treinador, sem IA',`Na hora e sem internet. Frases do próprio ${doBanner?'banner':'trabalho'}, com abertura, ligações, dicas e banca.`)+
+   opt('gen_local','var(--green)','var(--ink)','check',tem?'Montar de novo com treinador, sem IA':'Rascunho com treinador, sem IA','Na hora e sem internet. Frases do que você subiu, com abertura, ligações, dicas e banca.')+
    `</div><button class="btn w" data-act="closelayer">Cancelar</button>`)}
 function ocrReview(bt){
   layer(`<h2>Confira o texto lido</h2><p class="help">O leitor pode errar letras. Corrija aqui antes de montar o roteiro. Linhas com <b>##</b> são os títulos: cada uma vira um bloco.</p>
@@ -836,7 +854,7 @@ function genErro(t,extra=''){layer(`<h2>Não deu certo</h2><p class="help">${esc
 function iaSheet(){
   const p=getP(S.view.id);if(!p)return;let G=window.__gen;const k=p.id+':'+p.apoio.length+':'+(p.arq.slides?p.arq.slides.n:0);
   if(!G){const sv=ls.get('palco.gen',null);if(sv&&sv.k===k)G=window.__gen={id:p.id,ap:sv.ap,partes:partes(p,12000),i:sv.i,res:sv.res}} /* iOS pode recarregar a página enquanto a pessoa está no app da IA */
-  const img=!temFonte(p);if(img&&!(G&&G.img))G=window.__gen={id:p.id,img:1,ap:'img',partes:['(O documento é o banner na imagem anexada a esta mensagem. Leia todo o texto do banner e use só o que está nele. Se uma parte estiver ilegível, não invente.)'],i:0,res:[]};
+  const img=!temFonte(p);if(img&&!(G&&G.img))G=window.__gen={id:p.id,img:imgAlvo(p),ap:'img',partes:[`(O documento é ${imgAlvo(p)==='banner'?'o banner na imagem anexada':'o conjunto de slides anexado'} a esta mensagem. Leia todo o texto e use só o que está nele. Se uma parte estiver ilegível, não invente.)`],i:0,res:[]};
   if(!img&&(!G||G.img||G.id!==p.id||G.ap!==p.apoio.length+':'+(p.arq.slides?p.arq.slides.n:0)))G=window.__gen={id:p.id,ap:p.apoio.length+':'+(p.arq.slides?p.arq.slides.n:0),partes:partes(p,12000),i:0,res:[]};
   const M=G.partes.length,i=G.i,ok=G.res.filter(Boolean).length;G.prompt=mkPrompt(p,i,G.partes);G.contTxt=`Continue exatamente do BLOCO ${(G.res[i]||[]).length+1}, no mesmo formato e dentro de um bloco de código. Termine com === FIM.`;
   layer(`<h2>Gerar com IA grátis</h2>
@@ -844,7 +862,7 @@ function iaSheet(){
   <p class="help"><b>1.</b> Copie o pedido${M>1?' desta parte':''}. Ele já leva o texto do trabalho.</p>
   <button class="btn g w" style="margin-top:8px" data-act="ia_copy">Copiar pedido</button>
   <details id="ia_d" style="margin-top:8px"><summary class="help" style="cursor:pointer">Ver o pedido</summary><div class="fld"><textarea id="ia_p" rows="6" readonly>${esc(G.prompt)}</textarea></div></details>
-  <p class="help" style="margin-top:14px"><b>2.</b> Abra uma IA, cole ${G.img?'o pedido, <b>anexe a foto do banner</b>':''} e envie. Qualquer uma serve, inclusive no plano grátis.</p>
+  <p class="help" style="margin-top:14px"><b>2.</b> Abra uma IA, cole ${G.img?`o pedido, <b>anexe ${G.img==='banner'?'a foto do banner':'os slides'}</b>`:''} e envie. Qualquer uma serve, inclusive no plano grátis.</p>
   <div class="row" style="gap:8px;margin-top:8px">${IAS.map(([n,u])=>`<a class="btn sm" style="flex:1;text-decoration:none;padding:8px 6px" href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>
   <p class="help" style="margin-top:14px"><b>3.</b> Copie a resposta inteira e cole aqui.</p>
   <p class="help" style="margin-top:4px">Dica: use o botão <b>Copiar código</b> da resposta, não a seleção do texto.</p>
@@ -865,13 +883,13 @@ function iaFim(){const p=getP(S.view.id),G=window.__gen;if(!p||!G)return;const b
   genApply(p,bl,'gerado com IA',`${bl.length} blocos gerados. Revise cada um antes de ensaiar.`)}
 async function claudeGen(){
   const p=getP(S.view.id);if(!p||!SAMPLE)return genSheet();
-  const img=!temFonte(p)&&p.arq.poster?await DB.get('f',p.id+':poster'):null;
-  const parts=img?['(O documento é o banner na imagem anexada. Leia todo o texto dele e use só o que está nele.)']:partes(p,40000),M=parts.length,res=[],ctl=new AbortController();window.__ctl=ctl;
+  const alvo=temFonte(p)?null:imgAlvo(p),img=alvo==='banner'?[await DB.get('f',p.id+':poster')]:alvo==='slides'?await Promise.all(Array.from({length:Math.min(p.arq.slides.n,10)},(_,i)=>DB.get('f',`${p.id}:s:${i+1}`))):null;
+  const parts=img?[`(O documento é ${alvo==='banner'?'o banner na imagem anexada':'o conjunto de slides anexado'}. Leia todo o texto e use só o que está nele.)`]:partes(p,40000),M=parts.length,res=[],ctl=new AbortController();window.__ctl=ctl;
   layer(`<h2>O Claude está escrevendo</h2><p class="help" id="cg_s">Pensando…</p><div class="bar" style="margin:12px 0"><i id="cg_b" style="width:4%"></i></div><p class="help">Leva de 1 a 2 minutos${M>1?`, em ${M} partes`:''}. Na primeira vez, o Claude pede a sua permissão.</p><button class="btn w" data-act="cg_stop" style="margin-top:12px">Parar</button>`);
   const set=(t,pc)=>{const s=$('#cg_s');if(s)s.textContent=t;const b=$('#cg_b');if(b&&pc!=null)b.style.width=pc+'%'};
   try{
     for(let i=0;i<M;i++){
-      const {text}=await SAMPLE(mkPrompt(p,i,parts),{...(img?{images:[img]}:{}),signal:ctl.signal,onText:({text})=>{const n=(text.match(/"titulo"\s*:/g)||[]).length;set(`${M>1?`Parte ${i+1} de ${M} · `:''}${n} bloco(s) escrito(s)…`,Math.min(95,Math.round((i+Math.min(n,7)/8)/M*100)))}});
+      const {text}=await SAMPLE(mkPrompt(p,i,parts),{...(img?{images:img.filter(Boolean)}:{}),signal:ctl.signal,onText:({text})=>{const n=(text.match(/"titulo"\s*:/g)||[]).length;set(`${M>1?`Parte ${i+1} de ${M} · `:''}${n} bloco(s) escrito(s)…`,Math.min(95,Math.round((i+Math.min(n,7)/8)/M*100)))}});
       res.push(...lerIA(text,p).blocos)}
     if(!res.length)throw new Error('O Claude respondeu sem blocos. Tente de novo.');
     closeLayer();genApply(p,completar(res,p),'gerado pelo Claude',`${res.length} blocos gerados pelo Claude. Revise cada um antes de ensaiar.`)}
@@ -1027,15 +1045,17 @@ document.addEventListener('click',async e=>{
    case'pkcancel':editBlock(+d.i);restoreForm();break;
    case'pkok':{const r=window.__rectTmp;if(!r||r[2]-r[0]<.02||r[3]-r[1]<.02){toast('Desenhe um retângulo maior sobre o trecho.');break}editBlock(+d.i);window.__rect=r;restoreForm(true);break}
    case'gen':genSheet();break;
+   case'irtrilha':closeLayer();S.view.tab='trilha';render();break;
+   case'gen_ligar':{const n=ligarVisuais(p.blocos,p);await save(p);closeLayer();S.view.tab='trilha';render();toast(n?`${n} blocos ligados a slides ou ao pôster.`:'Nenhum bloco combinou com os slides ou o pôster.');break}
+   case'gen_completar':{const n=treinarRoteiro(p.blocos,p);await save(p);closeLayer();S.view.tab='trilha';render();toast(n?`${n} campos preenchidos pelo treinador.`:'Todos os campos já estavam preenchidos.');break}
    case'aviso_ok':delete p.aviso;await save(p);render();break;
    case'gen_local':{try{const bl=gerarLocal(p);closeLayer();genApply(p,bl,'rascunho do trabalho',avisoTempo(p,bl,`${bl.length} blocos com dicas de treinador.`))}catch(er){genErro(er.message)}break}
    case'gen_ia':case'gen_ia_img':iaSheet();break;
-   case'ocr_ok':{const t=($('#ocr_t')||{}).value||'';if(!t.trim()){toast('O texto está vazio.');break}p.posterMd=t;await save(p);try{const bl=gerarLocal(p);closeLayer();genApply(p,bl,'rascunho do banner',avisoTempo(p,bl,`${bl.length} blocos do banner com dicas de treinador.`))}catch(er){genErro(er.message)}break}
-   case'gen_ocr':{const set=busy('Lendo o banner…');try{const b=await DB.get('f',p.id+':poster');if(!b)throw new Error('Não achei a imagem do banner. Suba de novo.');
-     const ob=await DB.get('f',p.id+':poster:orig');
-     const bt=await bannerOcr(ob||b,(st,pr)=>set(/recogniz/.test(st)?`Lendo o texto… ${Math.round(pr*100)}%`:/load|init/.test(st)?'Preparando a leitura (só na 1ª vez demora)…':'Lendo o banner…'));
-     if(!bt.md.trim())throw new Error('Não consegui ler texto neste banner. Tente a IA grátis com a foto.');
-     p.arq.poster.secs=bt.secs;await save(p);ocrReview(bt)}
+   case'ocr_ok':{const t=($('#ocr_t')||{}).value||'';if(!t.trim()){toast('O texto está vazio.');break}p[window.__ocrAlvo==='slides'?'slidesMd':'posterMd']=t;await save(p);try{const bl=gerarLocal(p);closeLayer();genApply(p,bl,'rascunho lido',avisoTempo(p,bl,`${bl.length} blocos com dicas de treinador.`))}catch(er){genErro(er.message)}break}
+   case'gen_ocr':{const alvo=imgAlvo(p),set=busy(alvo==='banner'?'Lendo o banner…':'Lendo os slides…'),msg=(st,pr)=>set(/recogniz/.test(st)?`Lendo o texto… ${Math.round(pr*100)}%`:/load|init/.test(st)?'Preparando a leitura (só na 1ª vez demora)…':'Lendo…');try{let bt;
+     if(alvo==='banner'){const b=await DB.get('f',p.id+':poster:orig')||await DB.get('f',p.id+':poster');if(!b)throw new Error('Não achei a imagem do banner. Suba de novo.');bt=await bannerOcr(b,msg);p.arq.poster.secs=bt.secs}
+     else{const ls=[];for(let i=1;i<=p.arq.slides.n;i++){set(`Lendo o slide ${i} de ${p.arq.slides.n}…`);const b=await DB.get('f',`${p.id}:s:${i}`);if(!b)continue;const r=await bannerOcr(b,()=>{});const l=r.md.split('\n').filter(x=>x.trim()),t=(l.find(x=>/^#/.test(x))||l[0]||'').replace(/^#+\s*/,'');{const corpo=l.filter(x=>!x.includes(t)||!t).map(x=>x.replace(/^#+\s*/,'')).join('\n');ls.push(`## ${t||'Slide '+i}\n${corpo||t+'.'}`)};(p.arq.slides.txt=p.arq.slides.txt||[])[i-1]=r.md.replace(/[#\n]+/g,' ').slice(0,400)}bt={md:ls.join('\n\n')}}
+     if(!bt.md.trim())throw new Error('Não consegui ler texto. Tente a IA grátis com a imagem.');window.__ocrAlvo=alvo;await save(p);ocrReview(bt)}
      catch(er){const m=(er&&er.message)||'';genErro(/internet|Failed|NetworkError|load/i.test(m)?'Não consegui baixar o leitor de texto. Confira a internet ou use a IA grátis com a foto do banner.':m||'Não consegui ler o banner.')}break}
    case'gen_claude':claudeGen();break;
    case'cg_stop':window.__ctl&&window.__ctl.abort();break;
