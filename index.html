@@ -11,7 +11,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Palco">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" id="fnt" media="print" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
 <style>
 /* Layout: app de uma coluna (max 520px). Home > Apresentação (trilha/arquivos/apoio) > Palco em tela cheia.
    Paleta: Líquen Neon #DBEE00 + Azul Ardósia #1D3F6D. Cor guia o olhar: ardósia = fale ao público, neon = relance na cola, azul médio = olhe slide/pôster, azul céu = dicas/pausa/gesto, coral = banca. */
@@ -214,6 +215,7 @@ mark{background:var(--green);color:var(--ink);border-radius:4px;padding:0 2px}
 
 <script>
 'use strict';
+{const f=document.getElementById('fnt');if(f)f.media='all'} /* fonte baixa sem travar o primeiro desenho */
 /* ========= utilidades ========= */
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
