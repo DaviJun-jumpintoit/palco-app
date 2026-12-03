@@ -368,7 +368,7 @@ const KW=/\b(objetiv|propo|resultad|conclu|mostr|m[eé]todo|metodolog|problema|p
 const SIM=/simula|estimad|estimativ|proje[cç]|projetad|espera-se|esperamos|prev[eê]|previs|hip[oó]te/i;
 const FONTE=/segundo|de acordo com|conforme|fonte|dados d[aoe]|pesquisa d[aoe]/i;
 const LIMI=/limita[cç]|restri[cç]|n[aã]o foi poss|dificuldade|n[aã]o consider/i;
-const FORA=/^(refer[eê]ncias|bibliografia|sum[aá]rio|[ií]ndice|anexos?|ap[eê]ndices?|lista de|agradecimentos|dedicat[oó]ria|ep[ií]grafe|ficha catalogr)/i;
+const FORA=/^(refer[eê]ncias|bibliografia|sum[aá]rio|[ií]ndice|anexos?|ap[eê]ndices?|lista de|agradecimentos|dedicat[oó]ria|ep[ií]grafe|ficha catalogr|abstract|palavras[- ]chave|keywords|resumen|r[eé]sum[eé])/i;
 function numIn(s){for(const m of String(s).matchAll(/(?:R\$\s?)?\d[\d.,]*(?:\s?(?:%|por cento|mil\b|milh[õo]es|milh[ãa]o|bilh[õo]es|reais|anos?|meses|dias|horas|pessoas|alunos|km|kg|toneladas))?/gi)){const v=m[0].replace(/[.,]$/,'').trim();if(!/^(19|20)\d\d$/.test(v))return v}return ''}
 function frases(t){return String(t||'').replace(/\*\*|__/g,'').replace(/\s+/g,' ').replace(/([.!?…]["”»)]*)\s+(?=[A-ZÀ-Ý0-9"“(])/g,'$1\u0001').split('\u0001').map(s=>s.trim()).filter(s=>s.split(' ').length>=3&&/[a-zà-ý]/i.test(s))}
 const tituloLimpo=t=>t.replace(/\*\*/g,'').replace(/^\d+(\.\d+)*\.?\s+/,'').trim();
@@ -395,7 +395,7 @@ function secoes(md){
 function escolher(fr,max=110){
   const sc=fr.map((s,i)=>{const w=s.split(' ').length;return{s,i,w,v:(i===0?3:0)+(i===fr.length-1?1:0)+(numIn(s)?2:0)+(KW.test(s)?2:0)+(SIM.test(s)?1:0)-(w>40?2:0)-(w<6?1:0)}});
   const pick=[];let tot=0;
-  for(const x of sc.slice().sort((a,b)=>b.v-a.v||a.i-b.i)){if(pick.length&&tot+x.w>max)continue;pick.push(x);tot+=x.w;if(tot>=60&&pick.length>=3)break}
+  for(const x of sc.slice().sort((a,b)=>b.v-a.v||a.i-b.i)){if(pick.length&&tot+x.w>max)continue;pick.push(x);tot+=x.w;if(tot>=max*.85&&pick.length>=2)break}
   return pick.sort((a,b)=>a.i-b.i).map(x=>x.s)}
 const cite=s=>'“'+(s.length>220?s.slice(0,217).trim()+'…':s)+'”';
 const FIM='Agradecemos a atenção. Ficamos à disposição para perguntas.';
@@ -405,6 +405,8 @@ function blocosDoTrabalho(p){
   if(ss.length===1&&ss[0].fr.length>6){ /* sem títulos: divide em partes de tamanho parecido */
     const fr=ss[0].fr,k=Math.max(3,Math.min(7,Math.round(fr.join(' ').split(' ').length/150))),per=Math.ceil(fr.length/k);ss=[];
     for(let i=0;i<fr.length;i+=per){const g=fr.slice(i,i+per);ss.push({titulo:`Parte ${ss.length+1}: ${g[0].split(' ').slice(0,4).join(' ').replace(/[,.;:]$/,'')}…`,fr:g})}}
+  if(ss.length>=4)ss=ss.filter(x=>!/^resumo\b/i.test(x.titulo)); /* com o trabalho inteiro, o resumo só repetiria as outras partes */
+  {const vis=new Set();ss=ss.map(x=>{const fr=x.fr.filter(f=>{const k=norm(f).replace(/[^a-z0-9]/g,'');if(vis.has(k))return false;vis.add(k);return true});return{...x,fr:fr.length?fr:x.fr.slice(0,1)}})} /* frase repetida entre partes fica só na primeira */
   while(ss.length>12){const n=[];for(let i=0;i<ss.length;i+=2){const a=ss[i],b=ss[i+1];n.push(b?{titulo:a.titulo+' e '+b.titulo,fr:a.fr.concat(b.fr)}:a)}ss=n}
   return ss}
 function ligarSlide(p,titulo,texto,used){
@@ -489,6 +491,7 @@ function gerarLocal(p){
   const pap=ss.map((s,i)=>papelDe(s.titulo,i,N)),somaP=pap.reduce((a,k)=>a+PESO[k],0),total=c.min*120;
   const iniP=new Set(ss.filter((s,i)=>['abertura','problema'].includes(pap[i])).flatMap(s=>s.fr));
   const gancho=all.filter(f=>numIn(f)&&!SIM.test(f)&&f.split(' ').length<=30).map(f=>({f,v:(iniP.has(f)?3:0)+(/problem|evas|abandon|falt|risco|aument|perd|crescim|preocup|desafio/i.test(f)?2:0)-f.split(' ').length/30})).sort((a,b)=>b.v-a.v)[0]?.f;
+  const iAb=pap.indexOf('abertura');if(gancho&&iAb>=0)ss.forEach((x,j)=>{if(j!==iAb&&x.fr.includes(gancho)&&x.fr.length>1)x.fr=x.fr.filter(f=>f!==gancho)});
   const blocos=ss.map((s,i)=>{
     const papel=pap[i],maxW=Math.max(35,Math.min(170,Math.round(total*PESO[papel]/somaP)));
     let fr=escolher(s.fr,maxW);
@@ -502,7 +505,7 @@ function gerarLocal(p){
     const num=numIn(fl);if(num){const re=new RegExp('(^|[^\\d.,])('+num.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\d])');fl=fl.replace(re,'$1**$2**')}
     if(papel==='abertura'&&gancho&&fr[0]===gancho)fl=fl.replace(/^([^.!?]*[.!?])/,'$1 [PAUSA]').replace(/\[PAUSA\]\s*\[PAUSA\]/,'[PAUSA]');
     if(n)fl=`[OLHAR: slide ${n}] `+fl;else if(pv)fl=`[GESTO: apontar ${pv.rotulo} no pôster] `+fl;
-    if(papel==='abertura')fl='[OLHAR: público] '+fl;
+    if(papel==='abertura'&&!n&&!pv)fl='[OLHAR: público] '+fl;
     const siglas=[...new Set([...frases.join(' ').matchAll(SIGLA)].map(m=>m[1]).filter(x=>!NAO_SIGLA.has(x)&&!explicada.has(x)))].slice(0,2);siglas.forEach(x=>explicada.add(x));
     const simS=s.fr.find(x=>SIM.test(x)),numS=s.fr.find(x=>numIn(x)),fonS=s.fr.find(x=>FONTE.test(x)),porS=s.fr.find(x=>/porque|pois|devido|por isso|objetivo/i.test(x));
     const dicas=[c.tipo==='feira'&&papel==='abertura'?'Na feira a pessoa passa rápido: diga o dado em 10 segundos e aponte para o banner.':c.tipo==='pitch'&&papel==='conclusao'?'Termine com um pedido claro: o que você quer de quem ouviu.':TATICA[papel],
