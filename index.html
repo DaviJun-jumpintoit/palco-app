@@ -362,7 +362,7 @@ function jsonToProj(j,p){
    2) mkPrompt + lerResposta: pedido para qualquer IA grátis (copiar e colar) e leitura tolerante da resposta.
    3) SAMPLE: o Claude dentro do artifact, quando a pessoa tem acesso (pode ser null). */
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-const STOP=new Set('para como mais pelo pela pelos pelas entre sobre sendo sera foram tambem essa esse esta este isso isto aqui onde quando cada porque pois assim muito muitos muitas outro outra outros outras ainda apenas desde apos todos todas mesmo mesma seus suas nosso nossa nossos nossas deste desta neste nesta dessa desse estao slide texto trabalho'.split(' '));
+const STOP=new Set('para como mais pelo pela pelos pelas entre sobre sendo sera foram tambem essa esse esta este isso isto aqui onde quando cada porque pois assim muito muitos muitas outro outra outros outras ainda apenas desde apos todos todas mesmo mesma seus suas nosso nossa nossos nossas deste desta neste nesta dessa desse estao slide texto trabalho segundo usamos queremos portanto acontece fizemos temos podem pode sobre cada esse essa'.split(' ').map(norm));
 const toks=s=>(norm(s).match(/[a-z0-9]{4,}/g)||[]).filter(w=>!STOP.has(w));
 const KW=/\b(objetiv|propo|resultad|conclu|mostr|m[eé]todo|metodolog|problema|princip|importante|portanto|solu[cç]|analis|identific|reduz|aument|melhor)/i;
 const SIM=/simula|estimad|estimativ|proje[cç]|projetad|espera-se|esperamos|prev[eê]|previs|hip[oó]te/i;
@@ -390,7 +390,8 @@ function secoes(md){
     if(!cur&&!out.length&&!pend&&s.split(/\s+/).length<=12&&!/[.!?…]$/.test(s)){pend=' ';continue} /* título do documento: não é fala */
     if(!cur){cur={titulo:pend.trim()||(out.length?'Continuação':'Abertura'),txt:[]};out.push(cur)}
     cur.txt.push(s.replace(/^[-•]\s+/,'').replace(/([^.!?…:;])$/,'$1.'))}
-  return out.map(x=>({titulo:x.titulo,fr:frases(x.txt.join('\n'))})).filter(x=>x.fr.length)}
+  const uniq=a=>{const v=new Set();return a.filter(f=>{const k=norm(f).replace(/[^a-z0-9]/g,'');if(v.has(k))return false;v.add(k);return true})};
+  return out.map(x=>({titulo:x.titulo,fr:uniq(frases(x.txt.join('\n')))})).filter(x=>x.fr.length)}
 function escolher(fr,max=110){
   const sc=fr.map((s,i)=>{const w=s.split(' ').length;return{s,i,w,v:(i===0?3:0)+(i===fr.length-1?1:0)+(numIn(s)?2:0)+(KW.test(s)?2:0)+(SIM.test(s)?1:0)-(w>40?2:0)-(w<6?1:0)}});
   const pick=[];let tot=0;
@@ -465,27 +466,71 @@ function ligarPoster(p,titulo,texto,used){
   const tt=new Set(toks(titulo));let best=0,k=-1;
   secs.forEach((x,j)=>{if(used.has('p'+j))return;let c=0;new Set(toks(x.titulo)).forEach(w=>{if(tt.has(w))c+=2;else if(toks(texto).includes(w))c+=1});if(c>best){best=c;k=j}});
   if(best<2)return null;used.add('p'+k);return{tipo:'poster',rect:secs[k].rect,rotulo:secs[k].titulo}}
+/* ===== treinador sem IA: regras de palco por papel do bloco, tempo, tipo de apresentação. Só usa frases do trabalho. ===== */
+const PAPEIS=[['abertura',/abertura|introdu|contexto|apresenta[cç]/i],['problema',/problema|justificativa|motiva[cç]|cen[aá]rio|situa[cç]/i],['objetivo',/objetiv|hip[oó]tese|pergunta/i],
+ ['metodo',/m[eé]todo|metodolog|materia(is|l)|procediment|desenvolviment|como fizemos|proposta|solu[cç]/i],['resultado',/resultad|an[aá]lise|discuss|dados|teste/i],['limitacao',/limita/i],['conclusao',/conclus|considera[cç][oõ]es|pr[oó]ximos passos|futur/i]];
+const PESO={abertura:.7,problema:1,objetivo:.7,metodo:1,resultado:1.4,limitacao:.6,conclusao:.7,outro:1};
+const papelDe=(t,i,n)=>{for(const[k,re]of PAPEIS)if(re.test(t))return k;return i===0?'abertura':i===n-1?'conclusao':'outro'};
+const LIGA={problema:'E por que isso é um problema?',objetivo:'Então, o que este trabalho quer resolver?',metodo:'Para chegar lá, fizemos assim.',resultado:'E o que encontramos?',limitacao:'Agora, os limites do trabalho.',conclusao:'Para fechar.'};
+const TATICA={abertura:'Comece olhando para o público, não para a tela. Diga o dado e pause 2 segundos.',problema:'Mostre por que isso importa para quem está ouvindo.',objetivo:'Diga o objetivo em uma frase só, como uma promessa.',
+ metodo:'Diga em uma frase como fizeram; o detalhe fica para as perguntas.',resultado:'Fale o número devagar, pause antes e depois e aponte para onde ele aparece.',limitacao:'Fale da limitação com calma: mostra honestidade, não fraqueza.',
+ conclusao:'Repita a mensagem principal em uma frase e agradeça. Nada de informação nova aqui.',outro:'Uma ideia por frase e olhe para pessoas diferentes.'};
+const BANCA_PAPEL={abertura:'De onde vem esse dado?',problema:'Qual é a fonte desse problema?',objetivo:'Como vocês sabem se atingiram o objetivo?',metodo:'Por que esse método e não outro?',resultado:'Esse resultado vale para outros casos?',limitacao:'Como resolveriam essa limitação?',conclusao:'O que fariam diferente?',outro:'Isso foi medido?'};
+/* frase falada: corta frase longa em pontos seguros */
+function falada(f){if(f.split(' ').length<=22)return[f];
+  const m=f.match(/^(.{40,}?)(?:;\s+|,\s+(?:e|mas|pois|porque|por isso)\s+)(.{20,})$/i);if(!m)return[f];
+  const liga=f.slice(m[1].length).match(/^[;,]\s+(e|mas|pois|porque|por isso)?/i),pal=liga&&liga[1]?liga[1].toLowerCase():'';
+  const pre=pal==='mas'?'Mas ':pal==='pois'||pal==='porque'?'Isso porque ':pal==='por isso'?'Por isso, ':'';
+  const seg=m[2].charAt(0).toUpperCase()+m[2].slice(1);return[m[1].replace(/[,;]$/,'')+'.',...falada(pre?pre+m[2]:seg)]}
+const SIGLA=/\b([A-Z]{2,6})s?\b/g,NAO_SIGLA=new Set(['SP','RJ','MG','RS','PR','SC','BA','PE','CE','DF','GO','ES','PA','AM','EUA','OK','TV','ID']);
+const chaves=f=>{const n=numIn(f),ws=f.replace(/[“”"().,;:!?]/g,' ').split(/\s+/).filter(w=>w.length>=4&&!STOP.has(norm(w))&&!(n&&n.includes(w)));return(n?n+' · ':'')+ws.slice(0,n?3:4).join(' ').toLowerCase()};
 function gerarLocal(p){
-  const ss=blocosDoTrabalho(p),maxW=Math.max(40,Math.min(160,Math.round(cfgOf(p).min*120/Math.max(1,ss.length)))),all=ss.flatMap(s=>s.fr),limF=all.find(s=>LIMI.test(s)),used=new Set();
-  return ss.map((s,i)=>{
-    const fr=escolher(s.fr,maxW),n=ligarSlide(p,s.titulo,fr.join(' '),used),pv=n?null:ligarPoster(p,s.titulo,fr.join(' '),used);
-    const paras=[];for(let k=0;k<fr.length;k+=2)paras.push(fr.slice(k,k+2).join(' '));
+  const c=cfgOf(p),ss=blocosDoTrabalho(p),N=ss.length,all=ss.flatMap(s=>s.fr),limF=all.find(s=>LIMI.test(s)),used=new Set(),explicada=new Set();
+  const pap=ss.map((s,i)=>papelDe(s.titulo,i,N)),somaP=pap.reduce((a,k)=>a+PESO[k],0),total=c.min*120;
+  const iniP=new Set(ss.filter((s,i)=>['abertura','problema'].includes(pap[i])).flatMap(s=>s.fr));
+  const gancho=all.filter(f=>numIn(f)&&!SIM.test(f)&&f.split(' ').length<=30).map(f=>({f,v:(iniP.has(f)?3:0)+(/problem|evas|abandon|falt|risco|aument|perd|crescim|preocup|desafio/i.test(f)?2:0)-f.split(' ').length/30})).sort((a,b)=>b.v-a.v)[0]?.f;
+  const blocos=ss.map((s,i)=>{
+    const papel=pap[i],maxW=Math.max(35,Math.min(170,Math.round(total*PESO[papel]/somaP)));
+    let fr=escolher(s.fr,maxW);
+    if(papel==='abertura'&&gancho)fr=[gancho,...fr.filter(f=>f!==gancho)].slice(0,Math.max(2,fr.length));
+    let frases=fr.flatMap(falada);
+    /* corte opcional: a frase menos importante do meio pode sair se o tempo apertar */
+    let corte=-1;if(frases.length>=4){let mn=1e9;frases.forEach((f,k)=>{if(k===0||k===frases.length-1)return;const v=(numIn(f)?2:0)+(KW.test(f)?2:0);if(v<mn){mn=v;corte=k}})}
+    const n=ligarSlide(p,s.titulo,fr.join(' '),used),pv=n?null:ligarPoster(p,s.titulo,fr.join(' '),used);
+    const ps=frases.map((f,k)=>k===corte?`✂ ${f} ⟧`:f),paras=[];for(let k=0;k<ps.length;k+=2)paras.push(ps.slice(k,k+2).join(' '));
     let fl=paras.map((x,k)=>k<paras.length-1?x+' [PAUSA]':x).join('\n\n');
     const num=numIn(fl);if(num){const re=new RegExp('(^|[^\\d.,])('+num.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\d])');fl=fl.replace(re,'$1**$2**')}
+    if(papel==='abertura'&&gancho&&fr[0]===gancho)fl=fl.replace(/^([^.!?]*[.!?])/,'$1 [PAUSA]').replace(/\[PAUSA\]\s*\[PAUSA\]/,'[PAUSA]');
     if(n)fl=`[OLHAR: slide ${n}] `+fl;else if(pv)fl=`[GESTO: apontar ${pv.rotulo} no pôster] `+fl;
-    const cola=fr.slice(0,4).map(f=>{const w=f.replace(/[“”"]/g,'').split(' '),h=w.slice(0,5).join(' ').replace(/[,.;:]$/,''),m=numIn(f);return m&&!h.includes(m)?h+'… '+m:h+(w.length>5?'…':'')});
+    if(papel==='abertura')fl='[OLHAR: público] '+fl;
+    const siglas=[...new Set([...frases.join(' ').matchAll(SIGLA)].map(m=>m[1]).filter(x=>!NAO_SIGLA.has(x)&&!explicada.has(x)))].slice(0,2);siglas.forEach(x=>explicada.add(x));
     const simS=s.fr.find(x=>SIM.test(x)),numS=s.fr.find(x=>numIn(x)),fonS=s.fr.find(x=>FONTE.test(x)),porS=s.fr.find(x=>/porque|pois|devido|por isso|objetivo/i.test(x));
-    const dicas=[simS?'Este trecho é simulação ou estimativa: diga “na simulação, esperamos” ou “estimativa dos autores”, nunca “comprovamos”.':'',numS?'Fale o número devagar e diga de onde ele vem.':'',n?`Aponte para o slide ${n} antes de falar.`:''].filter(Boolean).slice(0,2);
-    dicas.push('Rascunho com frases do trabalho: reescreva do seu jeito.');
+    const dicas=[c.tipo==='feira'&&papel==='abertura'?'Na feira a pessoa passa rápido: diga o dado em 10 segundos e aponte para o banner.':c.tipo==='pitch'&&papel==='conclusao'?'Termine com um pedido claro: o que você quer de quem ouviu.':TATICA[papel],
+      simS?'Este trecho é simulação ou estimativa: diga “na simulação, esperamos” ou “estimativa dos autores”, nunca “comprovamos”.':'',
+      siglas.length?`Explique ${siglas.join(' e ')} em poucas palavras na primeira vez.`:'',
+      n?`Aponte para o slide ${n} antes de falar.`:pv?`Aponte para “${pv.rotulo}” no banner.`:'',numS&&papel!=='resultado'?'Fale o número devagar e diga de onde ele vem.':'',
+      corte>=0?'Se o tempo apertar, pule o trecho marcado com a tesoura.':''].filter(Boolean).slice(0,3);
     const q=[];
     if(numS)q.push(`- *De onde vem o número ${numIn(numS)}?* → ${cite(numS)} (trecho do trabalho)`);
     if(simS){const sm=/simula/i.test(simS);q.push(`- *Isso foi medido ou é simulação?* → É ${sm?'simulação':'estimativa'}, segundo o trabalho: ${cite(simS)} Dizer ${sm?'“na simulação, esperamos”':'“estimativa dos autores”'}.`)}
-    if(fonS&&fonS!==simS)q.push(`- *Qual é a fonte ${fonS===numS?'desse número':'dessa informação'}?* → ${cite(fonS)} (trecho do trabalho)`);
-    if(porS&&q.length<3)q.push(`- *Por que esse caminho?* → ${cite(porS)} (trecho do trabalho)`);
-    q.push(limF?`- *Quais são as limitações?* → ${cite(limF)} (trecho do trabalho)`:'- *Quais são as limitações?* → O trabalho não informa; dizer que é limitação (rascunho).');
-    q.push('- *Isso foi medido?* → Conferir no trabalho; se não foi, dizer “na simulação, esperamos” (rascunho).');
-    q.push('- *Por que esse caminho e não outro?* → O trabalho não informa; dizer que é limitação (rascunho).');
-    return mkBlock({titulo:s.titulo,fala:fl,cola:cola.length?cola:autoCola(fl),gancho:ss[i+1]?`A seguir: ${ss[i+1].titulo}.`:FIM,dicas:dicas.join('\n'),banca:[...new Set(q)].slice(0,3).join('\n'),visual:n?{tipo:'slide',n}:pv})})}
+    if(fonS&&fonS!==simS&&fonS!==numS)q.push(`- *Qual é a fonte dessa informação?* → ${cite(fonS)} (trecho do trabalho)`);
+    if(papel==='limitacao'||papel==='conclusao')q.push(limF?`- *Quais são as limitações?* → ${cite(limF)} (trecho do trabalho)`:'- *Quais são as limitações?* → O trabalho não informa; dizer que é uma limitação e o que fariam a seguir.');
+    if(porS)q.push(`- *${BANCA_PAPEL[papel]}* → ${cite(porS)} (trecho do trabalho)`);
+    q.push(`- *${BANCA_PAPEL[papel]}* → O trabalho não informa; dizer que é uma limitação e o que fariam a seguir.`);
+    q.push(limF?`- *Quais são as limitações?* → ${cite(limF)} (trecho do trabalho)`:'- *Quais são as limitações?* → O trabalho não informa; dizer que é uma limitação e o que fariam a seguir.');
+    const vistos=new Set(),qs=q.filter(x=>{const k=x.match(/\*([^*]+)\*/)[1];if(vistos.has(k))return false;vistos.add(k);return true}).slice(0,c.tipo==='feira'?2:3);
+    const prox=ss[i+1],gch=prox?(LIGA[pap[i+1]]||`Agora, ${prox.titulo.toLowerCase()}.`):c.tipo==='feira'?'Quer ver algum ponto no banner? Fico à disposição.':FIM;
+    const cola=[...new Set(frases.filter((f,k)=>k!==corte).map(chaves).filter(x=>x.length>3))].slice(0,4);
+    return mkBlock({titulo:s.titulo,objetivo:{abertura:'Prender a atenção',problema:'Mostrar por que importa',objetivo:'Dizer o que o trabalho quer',metodo:'Dizer como fizeram',resultado:'Mostrar o que encontraram',limitacao:'Ser honesto sobre os limites',conclusao:'Deixar a mensagem principal',outro:''}[papel],
+      fala:fl,cola:cola.length?cola:autoCola(fl),gancho:gch,dicas:dicas.join('\n'),banca:qs.join('\n'),visual:n?{tipo:'slide',n}:pv})});
+  /* feira: versão curta para repetir a cada visitante */
+  if(c.tipo==='feira'&&blocos.length>=3){const res=all.find(f=>pap[ss.findIndex(s=>s.fr.includes(f))]==='resultado'&&numIn(f))||all.find(f=>numIn(f)),obj=all.find(f=>/objetiv|propo/i.test(f));
+    const fr=[gancho,obj,res].filter(Boolean).filter((x,k,a)=>a.indexOf(x)===k).flatMap(falada).slice(0,4);
+    if(fr.length)blocos.unshift(mkBlock({titulo:'Versão de 30 segundos',objetivo:'Repetir para cada visitante',fala:'[OLHAR: visitante] '+fr.join(' [PAUSA] '),cola:fr.map(chaves),gancho:'Quer que eu explique como fizemos?',dicas:'Use esta versão quando a pessoa está de passagem; o roteiro completo é para quem parar.\nAponte para o título do banner enquanto fala.',banca:'- *Quanto tempo levou?* → O trabalho não informa; dizer o que vocês lembram com honestidade.'}))}
+  /* grupo: divide os blocos pelo número de palavras */
+  if(c.pessoas>1){const tot=blocos.reduce((a,b)=>a+secs(b)[0],0);let acc=0,ult=0;
+    blocos.forEach(b=>{const t=secs(b)[0];let k=Math.min(c.pessoas-1,Math.floor((acc+t/2)/tot*c.pessoas));if(k<ult)k=ult;ult=k;acc+=t;b.titulo+=` · Pessoa ${k+1}`})}
+  return blocos}
 /* nenhum campo em branco depois de uma IA responder */
 function completar(bl,p){const ns=p&&p.arq.slides?p.arq.slides.n:0,used=new Set();return bl.map((b,i)=>{const nx=bl[i+1];if(b.visual&&b.visual.tipo==='slide'&&!ns)b.visual=null;if(!b.visual&&p)b.visual=ligarPoster(p,b.titulo,b.fala,used);if(!b.cola.length)b.cola=autoCola(b.fala);if(!b.gancho)b.gancho=nx?`A seguir: ${nx.titulo}.`:FIM;if(!b.dicas)b.dicas='Confira com o trabalho antes de apresentar.';if(!b.banca)b.banca='- *Isso foi medido?* → Conferir no trabalho; se não foi, dizer “na simulação, esperamos” (rascunho).';return b})}
 /* configuração da apresentação: deixa o pedido específico */
@@ -694,7 +739,7 @@ async function applyRoteiro(p,r,name){
   if(r.poster_img){const b=await (await fetch(r.poster_img)).blob().catch(()=>null);if(b){const bm=await createImageBitmap(b).catch(()=>null);dropUrl(p.id+':poster');await DB.put('f',p.id+':poster',b);p.arq.poster={ar:bm?bm.height/bm.width:1.5,nome:'pôster do JSON'}}}
   p.blocos=r.blocos;if(r.apoio){p.apoio=r.apoio;p.apoioMd=r.apoio;p.arq.trabalho=p.arq.trabalho||{nome:'apoio do JSON',chars:r.apoio.length}}
   if(r.nome&&/^Nova apresentação/.test(p.nome))p.nome=r.nome;
-  p.arq.roteiro={nome:name,n:r.blocos.length};await save(p);if(r.msg){S.view.tab='trilha';render();return toast(r.msg,5000)}
+  p.arq.roteiro={nome:name,n:r.blocos.length};await save(p);if(r.msg){p.aviso=r.msg;await save(p);S.view.tab='trilha';render();return toast(`${r.blocos.length} blocos prontos.`)}
   const hasS=p.arq.slides;r.blocos.forEach(b=>{if(!b.visual&&!hasS)return});
   S.view.tab='trilha';render();toast(`${r.blocos.length} blocos criados.`)}
 
@@ -708,7 +753,7 @@ function render(){
 function homeHTML(){
   const hasDemo=S.projs.some(p=>p.demo);
   return `<div class="top"><span class="brand">palco</span><span class="sp"></span><button class="ibtn" data-act="theme" aria-label="Alternar tema claro e escuro">${ico('moon')}</button></div>
-  <h1 class="t">Suas apresentações</h1><p class="sub">Monte a cola, ligue ao slide ou ao pôster e ensaie. Tudo fica neste aparelho.</p>
+  <h1 class="t">Suas apresentações</h1><p class="sub">Suba o trabalho ou o banner: o Palco monta a fala, a cola e as perguntas da banca, e você ensaia. Tudo fica neste aparelho.</p>
   <div style="margin:16px 0">${S.projs.length?S.projs.slice().sort((a,b)=>b.criado-a.criado).map((p,i)=>pcard(p,i)).join(''):`<div class="empty" style="color:var(--mute)">${MASCOT}<h2 style="color:var(--head)">Vamos subir ao palco?</h2><p>Crie sua primeira apresentação ou veja um exemplo pronto.</p></div>`}</div>
   <button class="btn g w" data-act="new">${ico('plus')} Nova apresentação</button>
   ${hasDemo?'':'<button class="btn w" style="margin-top:12px" data-act="demo">Ver um exemplo pronto</button>'}
@@ -728,7 +773,7 @@ function trilha(p){
    :`<div class="empty">${MASCOT}<h2>Falta a fala</h2><p class="mute">Suba o trabalho escrito e o Palco gera o roteiro. Se já tem um roteiro, importe.</p><button class="btn g w" data-act="import" data-k="trabalho" style="margin-top:12px">Subir trabalho escrito</button><div class="row" style="margin-top:10px"><button class="btn w sm" data-act="tab" data-t="arq">Importar roteiro</button><button class="btn w sm" data-act="addblock">Escrever aqui</button></div></div>`;
   const nx=p.blocos.findIndex(b=>!b.feito),off=[0,36,56,36,0,-36,-56,-36];
   const total=p.blocos.reduce((a,b)=>a+secs(b)[0],0);
-  return `<div class="card row" style="margin-bottom:8px"><div style="flex:1"><b style="color:var(--head)">${p.blocos.length} blocos · cerca de ${fmt(total)}</b><div class="small mute">Estimativa por palavras (120 por minuto). Ensaie para medir de verdade.</div></div></div>
+  return `<div class="card row" style="margin-bottom:8px"><div style="flex:1"><b style="color:var(--head)">${p.blocos.length} blocos · cerca de ${fmt(total)}</b><div class="small mute">Estimativa por palavras (120 por minuto). Ensaie para medir de verdade.</div>${p.aviso?`<div class="notice" style="margin:8px 0 0;display:flex;gap:8px;align-items:flex-start"><span style="flex:1">${esc(p.aviso)}</span><button class="ibtn" style="width:32px;height:32px;flex:none" data-act="aviso_ok" aria-label="Fechar aviso">${ico('x')}</button></div>`:''}</div></div>
   <div class="path">${p.blocos.map((b,i)=>{const cls=b.feito?'done':i===nx?'next':'';const s=secs(b);
    return `<div class="step" style="position:relative;--o:${off[i%8]/56};--i:${i}"><button class="node ${cls}" data-act="present" data-i="${i}" aria-label="Ensaiar: ${esc(b.titulo)}">${b.feito?ico('check'):i+1}${b.visual?`<span class="pin" title="Tem slide ou pôster">${ico('eye').replace('class="ic "','class="ic" style="width:13px;height:13px;color:#fff"')}</span>`:''}</button><div class="slab"><b>${esc(b.titulo)}</b><small>${fmt(s[0])}${b.visual?' · '+(b.visual.tipo==='slide'?'slide '+b.visual.n:'pôster'):''}</small><br><button class="ed" data-act="edit" data-i="${i}">Editar</button></div></div>`}).join('')}</div>
   <div class="row" style="gap:10px"><button class="btn w" data-act="addblock">${ico('plus')} Bloco</button><button class="btn g w" data-act="present" data-i="${nx<0?0:nx}">${nx<0?'Ensaiar de novo':nx===0?'Começar':'Continuar'}</button></div>`}
@@ -757,20 +802,22 @@ function genSheet(){
   if(!temFonte(p)&&!p.arq.poster)return layer(`<h2>Gerar roteiro</h2><p class="help">Suba o trabalho escrito (Word, PDF ou texto) ou o banner. O roteiro nasce dele.</p><div class="row" style="margin-top:16px"><button class="btn w" data-act="import" data-k="poster">Subir banner</button><button class="btn g w" data-act="import" data-k="trabalho">Subir trabalho</button></div><button class="btn w" style="margin-top:10px" data-act="closelayer">Fechar</button>`);
   if(!temFonte(p))return layer(`<h2>Gerar roteiro do banner</h2><p class="help">O Palco lê o texto de <b>${esc(p.arq.poster.nome)}</b>. Cada título do banner vira um bloco, já ligado ao trecho do pôster.</p>${cfgHTML(p)}<div style="margin-top:12px">`+
    (SAMPLE?opt('gen_claude','var(--blue)','#fff','doc','Com o Claude, aqui dentro','O Claude olha o banner e escreve tudo. Usa a sua conta do Claude.'):'')+
-   opt('gen_ocr','var(--green)','var(--ink)','eye','Ler o banner e montar o rascunho','Sem IA. Na primeira vez baixa cerca de 5 MB e leva uns 30 segundos.')+
+   opt('gen_ocr','var(--green)','var(--ink)','eye','Ler o banner e montar com treinador','Sem IA. Na primeira vez baixa cerca de 5 MB e leva uns 30 segundos; depois você confere o texto lido.')+
    opt('gen_ia_img','var(--purple)','#fff','list','Com uma IA grátis','Copie o pedido, anexe a foto do banner no ChatGPT, Gemini ou Claude e traga a resposta.')+
    `</div><button class="btn w" data-act="closelayer">Cancelar</button>`);
   const doBanner=!p.apoio;
   layer(`<h2>Gerar roteiro ${doBanner?'do banner':'do trabalho'}</h2><p class="help">A partir de <b>${esc(doBanner?p.arq.poster.nome:p.arq.trabalho?p.arq.trabalho.nome:'seu trabalho')}</b>${p.arq.slides?` e dos ${p.arq.slides.n} slides`:''}. Tudo fica editável depois.</p>${cfgHTML(p)}<div style="margin-top:12px">`+
    (SAMPLE?opt('gen_claude','var(--blue)','#fff','doc','Com o Claude, aqui dentro','Escreve fala, cola, dicas e banca. Usa a sua conta do Claude.'):'')+
    opt('gen_ia','var(--purple)','#fff','list','Com uma IA grátis','Copie o pedido, cole no ChatGPT, Gemini ou Claude e traga a resposta.')+
-   opt('gen_local','var(--green)','var(--ink)','check','Rascunho rápido, sem IA',`Na hora e sem internet. Usa frases do próprio ${doBanner?'banner':'trabalho'}.`)+
+   opt('gen_local','var(--green)','var(--ink)','check','Rascunho com treinador, sem IA',`Na hora e sem internet. Frases do próprio ${doBanner?'banner':'trabalho'}, com abertura, ligações, dicas e banca.`)+
    `</div><button class="btn w" data-act="closelayer">Cancelar</button>`)}
 function ocrReview(bt){
   layer(`<h2>Confira o texto lido</h2><p class="help">O leitor pode errar letras. Corrija aqui antes de montar o roteiro. Linhas com <b>##</b> são os títulos: cada uma vira um bloco.</p>
   ${bt.duvidas&&bt.duvidas.length?`<p class="help" style="margin-top:8px"><b>Palavras duvidosas:</b></p><div class="tags">${bt.duvidas.map(w=>`<span class="tag" style="background:var(--red-s);color:var(--red-d)">${esc(w)}</span>`).join('')}</div>`:''}
   <div class="fld"><textarea id="ocr_t" rows="12" spellcheck="true" lang="pt-BR">${esc(bt.md)}</textarea></div>
   <div class="row" style="margin-top:12px"><button class="btn w" data-act="closelayer">Cancelar</button><button class="btn g w" data-act="ocr_ok">Montar roteiro</button></div>`)}
+function avisoTempo(p,bl,msg){const t=bl.reduce((a,b)=>a+secs(b)[0],0),m=cfgOf(p).min*60;
+  return t<m*.6?`${msg} O trabalho rendeu ${fmt(t)} de fala para ${cfgOf(p).min} min: complete os blocos com suas palavras ou use a IA grátis.`:t>m*1.3?`${msg} Deu ${fmt(t)} de fala para ${cfgOf(p).min} min: corte o que tem a tesoura.`:`${msg} Cerca de ${fmt(t)} de fala. Revise do seu jeito.`}
 function genApply(p,bl,name,msg){const r={blocos:bl,apoio:'',msg};if(p.blocos.some(b=>b.fala))return askReplace(p,r,name);return applyRoteiro(p,r,name)}
 function genErro(t,extra=''){layer(`<h2>Não deu certo</h2><p class="help">${esc(t)}</p>${extra}<div class="row" style="margin-top:16px"><button class="btn w" data-act="closelayer">Fechar</button><button class="btn g w" data-act="gen">Tentar outro jeito</button></div>`)}
 function iaSheet(){
@@ -828,12 +875,12 @@ function editBlock(i){
   const ns=p.arq.slides?p.arq.slides.n:0;
   layer(`<h2>Editar bloco ${i+1}</h2>
   <label class="fld"><span>Título</span><input id="e_t" value="${esc(b.titulo)}"></label>
-  <label class="fld"><span>Fala (azul)</span><textarea id="e_f" rows="8">${esc(b.fala)}</textarea></label><p class="help">Linha em branco separa parágrafos. **negrito**, [PAUSA], [GESTO: apontar], [OLHAR: pôster], ✂ trecho ⟧ (corta no modo Enxuta).</p>
-  <label class="fld"><span>Cola (um item por linha, verde)</span><textarea id="e_c" rows="5">${esc((b.cola||[]).join('\n'))}</textarea></label>
-  <label class="fld"><span>Próxima frase (laranja)</span><input id="e_g" value="${esc(b.gancho)}"></label>
-  <label class="fld"><span>Dicas (amarelo)</span><textarea id="e_d" rows="3">${esc(b.dicas)}</textarea></label>
-  <label class="fld"><span>Banca: - *Pergunta?* → resposta (vermelho)</span><textarea id="e_b" rows="4">${esc(b.banca)}</textarea></label>
-  <label class="fld"><span>Olhar para (roxo)</span><select id="e_v"><option value="">Nada</option>${ns?`<option value="slide"${v&&v.tipo==='slide'?' selected':''}>Um slide</option>`:''}${p.arq.poster?`<option value="poster"${v&&v.tipo==='poster'?' selected':''}>Um trecho do pôster</option>`:''}</select></label>
+  <label class="fld"><span>Fala (fale olhando o público)</span><textarea id="e_f" rows="8">${esc(b.fala)}</textarea></label><p class="help">Linha em branco separa parágrafos. **negrito**, [PAUSA], [GESTO: apontar], [OLHAR: pôster], ✂ trecho ⟧ (corta no modo Enxuta).</p>
+  <label class="fld"><span>Cola (um lembrete por linha, até 6 palavras)</span><textarea id="e_c" rows="5">${esc((b.cola||[]).join('\n'))}</textarea></label>
+  <label class="fld"><span>Próxima frase (liga ao bloco seguinte)</span><input id="e_g" value="${esc(b.gancho)}"></label>
+  <label class="fld"><span>Dicas de palco</span><textarea id="e_d" rows="3">${esc(b.dicas)}</textarea></label>
+  <label class="fld"><span>Banca: - *Pergunta?* → resposta</span><textarea id="e_b" rows="4">${esc(b.banca)}</textarea></label>
+  <label class="fld"><span>Olhar para</span><select id="e_v"><option value="">Nada</option>${ns?`<option value="slide"${v&&v.tipo==='slide'?' selected':''}>Um slide</option>`:''}${p.arq.poster?`<option value="poster"${v&&v.tipo==='poster'?' selected':''}>Um trecho do pôster</option>`:''}</select></label>
   ${!ns&&!p.arq.poster?'<p class="help">Importe slides ou pôster na aba Arquivos para ligar este bloco.</p>':''}
   <div id="e_slide" ${v&&v.tipo==='slide'?'':'hidden'}><div class="grid3" id="e_grid" data-n="${ns}"></div></div>
   <div id="e_post" ${v&&v.tipo==='poster'?'':'hidden'} style="margin-top:10px"><button class="btn w" data-act="mark" data-i="${i}">${v&&v.tipo==='poster'?'Marcar outro trecho':'Marcar trecho no pôster'}</button></div>
@@ -967,9 +1014,10 @@ document.addEventListener('click',async e=>{
    case'pkcancel':editBlock(+d.i);restoreForm();break;
    case'pkok':{const r=window.__rectTmp;if(!r||r[2]-r[0]<.02||r[3]-r[1]<.02){toast('Desenhe um retângulo maior sobre o trecho.');break}editBlock(+d.i);window.__rect=r;restoreForm(true);break}
    case'gen':genSheet();break;
-   case'gen_local':{try{const bl=gerarLocal(p);closeLayer();genApply(p,bl,'rascunho do trabalho',`${bl.length} blocos gerados do trabalho. É um rascunho: revise e reescreva do seu jeito.`)}catch(er){genErro(er.message)}break}
+   case'aviso_ok':delete p.aviso;await save(p);render();break;
+   case'gen_local':{try{const bl=gerarLocal(p);closeLayer();genApply(p,bl,'rascunho do trabalho',avisoTempo(p,bl,`${bl.length} blocos com dicas de treinador.`))}catch(er){genErro(er.message)}break}
    case'gen_ia':case'gen_ia_img':iaSheet();break;
-   case'ocr_ok':{const t=($('#ocr_t')||{}).value||'';if(!t.trim()){toast('O texto está vazio.');break}p.posterMd=t;await save(p);try{const bl=gerarLocal(p);closeLayer();genApply(p,bl,'rascunho do banner',`${bl.length} blocos gerados do banner. É um rascunho: revise e reescreva do seu jeito.`)}catch(er){genErro(er.message)}break}
+   case'ocr_ok':{const t=($('#ocr_t')||{}).value||'';if(!t.trim()){toast('O texto está vazio.');break}p.posterMd=t;await save(p);try{const bl=gerarLocal(p);closeLayer();genApply(p,bl,'rascunho do banner',avisoTempo(p,bl,`${bl.length} blocos do banner com dicas de treinador.`))}catch(er){genErro(er.message)}break}
    case'gen_ocr':{const set=busy('Lendo o banner…');try{const b=await DB.get('f',p.id+':poster');if(!b)throw new Error('Não achei a imagem do banner. Suba de novo.');
      const ob=await DB.get('f',p.id+':poster:orig');
      const bt=await bannerOcr(ob||b,(st,pr)=>set(/recogniz/.test(st)?`Lendo o texto… ${Math.round(pr*100)}%`:/load|init/.test(st)?'Preparando a leitura (só na 1ª vez demora)…':'Lendo o banner…'));
