@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1d3f6d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Palco">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icone-192.png">
+<script>window.PALCO_LIB='lib/';if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </head>
 <body>
 <title>Palco</title>
@@ -11,8 +18,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Palco">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" id="fnt" media="print" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" id="fnt" media="print" href="lib/nunito/nunito.css">
 <style>
 /* Layout: app de uma coluna (max 520px). Home > Apresentação (trilha/arquivos/apoio) > Palco em tela cheia.
    Paleta: Líquen Neon #DBEE00 + Azul Ardósia #1D3F6D. Cor guia o olhar: ardósia = fale ao público, neon = relance na cola, azul médio = olhe slide/pôster, azul céu = dicas/pausa/gesto, coral = banca. */
@@ -470,7 +476,7 @@ async function prepOcr(blob){
   x.putImageData(d,0,0);return{blob:await new Promise(r=>c.toBlob(r,'image/png')),W,H}}
 async function bannerOcr(blob,onp){
   await needOcr();const pr=await prepOcr(blob),W=pr.W,H=pr.H;blob=pr.blob;
-  const w=await Tesseract.createWorker('por',1,{langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/por/4.0.0_best_int',logger:m=>{if(onp&&m.status)onp(m.status,m.progress||0)}});
+  const w=await Tesseract.createWorker('por',1,{...(window.PALCO_LIB?{workerPath:CD+'tesseract.js/5.1.1/worker.min.js',corePath:CD+'tesseract-core/5.1.1/',langPath:CD+'tessdata/por'}:{langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/por/4.0.0_best_int'}),logger:m=>{if(onp&&m.status)onp(m.status,m.progress||0)}});
   try{const {data}=await w.recognize(blob);
     const L=[];
     for(const l of (data.lines||[]).filter(l=>l.confidence>35)){const h=(l.rowAttributes&&l.rowAttributes.row_height)||(l.bbox.y1-l.bbox.y0),ws=(l.words||[]).filter(w=>w.text.trim()&&w.confidence>=45);if(!ws.length)continue;
@@ -677,7 +683,7 @@ let SAMPLE=null; /* Claude dentro do artifact: só existe para quem tem acesso; 
 /* ========= bibliotecas sob demanda ========= */
 const LIB={};
 function lib(name,url,test){return LIB[name]=LIB[name]||new Promise((res,rej)=>{if(test())return res();const s=document.createElement('script');s.src=url;s.onload=()=>test()?res():rej(new Error(name));s.onerror=()=>{delete LIB[name];rej(new Error('Sem internet para carregar '+name+'. Conecte-se e tente de novo.'))};document.head.appendChild(s)})}
-const CD='https://cdnjs.cloudflare.com/ajax/libs/';
+const CD=window.PALCO_LIB||'https://cdnjs.cloudflare.com/ajax/libs/'; /* no app instalado (Pages), as bibliotecas vêm do próprio app e funcionam sem internet */
 const needPdf=()=>lib('pdf',CD+'pdf.js/3.11.174/pdf.min.js',()=>window.pdfjsLib).then(()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=CD+'pdf.js/3.11.174/pdf.worker.min.js'});
 const needDocx=()=>lib('mammoth',CD+'mammoth/1.6.0/mammoth.browser.min.js',()=>window.mammoth);
 const needZip=()=>lib('jszip',CD+'jszip/3.10.1/jszip.min.js',()=>window.JSZip);
