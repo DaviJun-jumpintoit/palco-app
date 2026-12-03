@@ -365,15 +365,18 @@ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''
 const STOP=new Set('para como mais pelo pela pelos pelas entre sobre sendo sera foram tambem essa esse esta este isso isto aqui onde quando cada porque pois assim muito muitos muitas outro outra outros outras ainda apenas desde apos todos todas mesmo mesma seus suas nosso nossa nossos nossas deste desta neste nesta dessa desse estao slide texto trabalho segundo usamos queremos portanto acontece fizemos temos podem pode sobre cada esse essa'.split(' ').map(norm));
 const toks=s=>(norm(s).match(/[a-z0-9]{4,}/g)||[]).filter(w=>!STOP.has(w));
 const KW=/\b(objetiv|propo|resultad|conclu|mostr|m[eé]todo|metodolog|problema|princip|importante|portanto|solu[cç]|analis|identific|reduz|aument|melhor)/i;
-const SIM=/simula|estimad|estimativ|proje[cç]|projetad|espera-se|esperamos|prev[eê]|previs|hip[oó]te/i;
+const SIM=/simula|estimad|estimativ|proje[cç][aãõ]|projetad|espera-se|esperamos|\bprev[eê]\b|previs[aã]o|previst|hip[oó]tese/i;
 const FONTE=/segundo|de acordo com|conforme|fonte|dados d[aoe]|pesquisa d[aoe]/i;
-const LIMI=/limita[cç]|restri[cç]|n[aã]o foi poss|dificuldade|n[aã]o consider/i;
+const LIMI=/limita[cç]|restri[cç]|n[aã]o foi poss|n[aã]o consider/i;
 const FORA=/^(refer[eê]ncias|bibliografia|sum[aá]rio|[ií]ndice|anexos?|ap[eê]ndices?|lista de|agradecimentos|dedicat[oó]ria|ep[ií]grafe|ficha catalogr|abstract|palavras[- ]chave|keywords|resumen|r[eé]sum[eé])/i;
-function numIn(s){for(const m of String(s).matchAll(/(?:R\$\s?)?\d[\d.,]*(?:\s?(?:%|por cento|mil\b|milh[õo]es|milh[ãa]o|bilh[õo]es|reais|anos?|meses|dias|horas|pessoas|alunos|km|kg|toneladas))?/gi)){const v=m[0].replace(/[.,]$/,'').trim();if(!/^(19|20)\d\d$/.test(v))return v}return ''}
-function frases(t){return String(t||'').replace(/\*\*|__/g,'').replace(/\s+/g,' ').replace(/([.!?…]["”»)]*)\s+(?=[A-ZÀ-Ý0-9"“(])/g,'$1\u0001').split('\u0001').map(s=>s.trim()).filter(s=>s.split(' ').length>=3&&/[a-zà-ý]/i.test(s))}
-const tituloLimpo=t=>t.replace(/\*\*/g,'').replace(/^\d+(\.\d+)*\.?\s+/,'').trim();
+function numIn(s){for(const m of String(s).matchAll(/(?:R\$\s?)?\d[\d.,]*(?:\s?(?:%|por cento|mil\b|milh[õo]es|milh[ãa]o|bilh[õo]es|reais|anos?|meses|dias|horas|pessoas|alunos|km|kg|toneladas))?/gi)){const v=m[0].replace(/[.,]$/,'').trim(),ant=String(s).slice(Math.max(0,m.index-14),m.index),dep=String(s).slice(m.index+m[0].length,m.index+m[0].length+8);
+    if(/^(19|20)\d\d$/.test(v)||/^\d$/.test(v)||/(tabela|figura|quadro|gr[aá]fico|ap[eê]ndice|anexo|cap[ií]tulo|se[cç][aã]o|fase|etapa|item)\s*$/i.test(ant)||/^\s*(de\s+)?(jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)\b/i.test(dep)||/^[a-zà-ý]/i.test(dep)||/[a-zà-ý]$/i.test(ant))continue;return v}return ''}
+function frases(t){return String(t||'').replace(/\*\*|__/g,'').replace(/\s+/g,' ').replace(/([.!?…]["”»)]*)\s+(?=[A-ZÀ-Ý0-9"“(])/g,'$1\u0001').split('\u0001').map(s=>s.trim()).filter(s=>s.split(' ').length>=3&&/[a-zà-ý]/i.test(s)&&!/^(fonte|figura|tabela|quadro|gr[aá]fico)\b[^.]{0,40}[:–-]|^(dispon[ií]vel em|acesso em)|^[A-ZÀ-Ý]{3,},\s+[A-ZÀ-Ý][a-zà-ý]+/i.test(s))}
+const tituloLimpo=t=>t.replace(/\*\*/g,'').replace(/^\d+(\.\d+)*\.?\s+/,'').replace(/[\s:.]+$/,'').trim();
 function secoes(md){
   let L=String(md||'').replace(/\r/g,'').split('\n');
+  {const B=/^\*\*\s*([^*]{2,80}?)[\s:]*\*\*[\s:]*$/,lv=[...L.join('\n').matchAll(/^(#{1,6})\s/gm)].map(m=>m[1]),moda=lv.sort((a,b)=>lv.filter(x=>x===b).length-lv.filter(x=>x===a).length)[0]||'##';
+   L=L.map(l=>{const m=l.trim().match(B);return m&&m[1].split(/\s+/).length<=6&&!/[.!?]$/.test(m[1])?moda+' '+m[1]:l})}
   if(!L.some(l=>/^#{1,6}\s+\S/.test(l))){ /* texto sem marcação (PDF, trabalho antigo): linha curta, sem ponto final, seguida de parágrafo = título */
     const nxt=i=>(L.slice(i+1).find(x=>x.trim())||'').trim().split(/\s+/).length;
     const hs=L.map((l,i)=>{const s=l.trim();return !!s&&s.split(/\s+/).length<=9&&!/[.:;,!?…]$/.test(s)&&/^[A-ZÀ-Ý0-9]/.test(s)&&!s.includes('|')&&nxt(i)>12});
@@ -387,7 +390,8 @@ function secoes(md){
       if(skip)continue;if(h[1].length===lv){cur={titulo:t,txt:[]};out.push(cur)}else pend=t;continue}
     if(skip||h)continue;
     const s=l.trim();if(!s||/\s\|\s/.test(s))continue;
-    if(!cur&&!out.length&&!pend&&s.split(/\s+/).length<=12&&!/[.!?…]$/.test(s)){pend=' ';continue} /* título do documento: não é fala */
+    if(!cur&&!out.length&&(s.split(/\s+/).length<=12&&!/[.!?…]$/.test(s)||s===s.toUpperCase()&&/[A-ZÀ-Ý]{4}/.test(s))){pend=pend||' ';continue} /* título e autores: não são fala */
+    if(/^\**\s*(palavras[- ]chave|keywords)\b/i.test(s))continue;
     if(!cur){cur={titulo:pend.trim()||(out.length?'Continuação':'Abertura'),txt:[]};out.push(cur)}
     cur.txt.push(s.replace(/^[-•]\s+/,'').replace(/([^.!?…:;])$/,'$1.'))}
   const uniq=a=>{const v=new Set();return a.filter(f=>{const k=norm(f).replace(/[^a-z0-9]/g,'');if(v.has(k))return false;v.add(k);return true})};
@@ -418,22 +422,27 @@ function ligarSlide(p,titulo,texto,used){
 const fonteTxt=p=>p.apoioMd||p.apoio||p.posterMd||'';
 const temFonte=p=>!!(p.apoio||p.posterMd);
 function bannerMd(L){ /* L: linhas {t, h (altura), r:[x0,y0,x1,y1] de 0 a 1}. Cada texto vai para o título mais próximo acima dele, na mesma coluna. */
-  L=L.map(l=>({...l,t:l.t.replace(/\s+/g,' ').trim()})).filter(l=>l.t.length>1&&/[A-Za-zÀ-ý]{2}/.test(l.t));if(!L.length)return{md:'',secs:[]};
+  L=L.map(l=>({...l,t:l.t.replace(/\s+/g,' ').trim()})).filter(l=>l.t.length>1&&/[A-Za-zÀ-ý]{2}/.test(l.t)).flatMap(l=>{
+    const m=l.t.match(/^(\d{1,2}\s*[.)]\s*[A-ZÀ-Ý][A-ZÀ-Ý\s]+?)\s+(\d{1,2}\s*[.)]\s*[A-ZÀ-Ý][A-ZÀ-Ý\s]+)$/);if(!m)return[l];
+    const k=m[1].length/l.t.length,xm=l.r[0]+(l.r[2]-l.r[0])*k;return[{...l,t:m[1],r:[l.r[0],l.r[1],xm,l.r[3]]},{...l,t:m[2],r:[xm,l.r[1],l.r[2],l.r[3]]}]});if(!L.length)return{md:'',secs:[]};
   const hs=L.map(l=>l.h).sort((a,b)=>a-b),med=hs[Math.floor(hs.length/2)]||1,big=hs[hs.length-1];
   const tits=[],heads=[],body=[];
+  /* banner acadêmico: títulos numerados em maiúsculas ("1. INTRODUÇÃO") definem as seções; o que fica acima deles é cabeçalho (evento, autores, data) */
+  const NUMH=/^\d{1,2}\s*[.)]\s*[A-ZÀ-Ý][A-ZÀ-Ý\s,–-]{3,}$/,nums=L.filter(l=>NUMH.test(l.t)),topo=nums.length>=2?Math.min(...nums.map(l=>l.r[1])):-1;
   for(const l of L){const w=l.t.split(' ').length;
     if(l.h>=big*.85&&l.h>=med*2.2&&l.r[1]<.3)tits.push(l);
-    else if(l.h>=med*1.3&&w<=9){const pr=heads[heads.length-1]; /* título em duas linhas */
-      if(pr&&Math.abs(pr.h-l.h)<l.h*.25&&l.r[1]-pr.r[3]<(l.r[3]-l.r[1])*.8&&l.r[0]<pr.r[2]&&l.r[2]>pr.r[0]){pr.t+=' '+l.t;pr.r=[Math.min(pr.r[0],l.r[0]),pr.r[1],Math.max(pr.r[2],l.r[2]),l.r[3]]}
+    else if(topo>=0&&l.r[1]<topo-.005)continue;
+    else if(topo>=0?NUMH.test(l.t):l.h>=med*1.3&&w<=9&&/[A-Za-zÀ-ý]{4}/.test(l.t)&&!/\b(19|20)\d\d\b/.test(l.t)){const pr=heads[heads.length-1]; /* título em duas linhas */
+      if(pr&&!NUMH.test(l.t)&&Math.abs(pr.h-l.h)<l.h*.25&&l.r[1]-pr.r[3]<(l.r[3]-l.r[1])*.8&&l.r[0]<pr.r[2]&&l.r[2]>pr.r[0]){pr.t+=' '+l.t;pr.r=[Math.min(pr.r[0],l.r[0]),pr.r[1],Math.max(pr.r[2],l.r[2]),l.r[3]]}
       else heads.push({...l,body:[]})}
     else body.push(l)}
   const abertura=[];
-  for(const l of body){let best=null;for(const h of heads){if(h.r[1]>l.r[1]+.002)continue;if(!(l.r[0]<h.r[2]+.05&&l.r[2]>h.r[0]-.02))continue;if(!best||h.r[1]>best.r[1])best=h}(best?best.body:abertura).push(l)}
+  for(const l of body){let best=null;for(const h of heads){if(h.r[1]>l.r[1]+.002)continue;if(!(l.r[0]<h.r[2]+.05&&l.r[2]>h.r[0]-.02))continue;if(!best||h.r[1]>best.r[1])best=h}if(best)best.body.push(l);else if(topo<0)abertura.push(l)}
   const txt=ls=>{const out=[];let par='';ls.sort((a,b)=>a.r[1]-b.r[1]||a.r[0]-b.r[0]);
     for(const l of ls){if(/^[•●▪\-–]\s*/.test(l.t)){if(par){out.push(par);par=''}out.push('- '+l.t.replace(/^[•●▪\-–]\s*/,''));continue}par=par?(par.endsWith('-')?par.slice(0,-1)+l.t:par+' '+l.t):l.t}
     if(par)out.push(par);return out};
   const out=[];if(tits.length)out.push('# '+tits.map(t=>t.t).join(' '));out.push(...txt(abertura));
-  const secs=[];
+  const secs=[];if(topo>=0)heads.sort((a,b)=>parseInt(a.t)-parseInt(b.t)); /* seções numeradas: ordem do número, não da leitura das colunas */
   for(const h of heads){out.push('','## '+h.t,...txt(h.body));
     const r=h.body.reduce((a,l)=>[Math.min(a[0],l.r[0]),Math.min(a[1],l.r[1]),Math.max(a[2],l.r[2]),Math.max(a[3],l.r[3])],[...h.r]);
     secs.push({titulo:tituloLimpo(h.t),rect:r.map((v,i)=>Math.min(1,Math.max(0,v+(i<2?-.012:.012))))})}
@@ -442,7 +451,7 @@ async function bannerPdf(file){
   const pdf=await pdfOpen(file),pg=await pdf.getPage(1),vp=pg.getViewport({scale:1}),W=vp.width,H=vp.height;
   const it=(await pg.getTextContent()).items.filter(x=>x.str&&x.str.trim());const L=[];let cur=null;
   for(const x of it){const sz=Math.hypot(x.transform[2],x.transform[3])||x.height||10,X=x.transform[4],Y=x.transform[5];
-    if(!cur||Math.abs(Y-cur.y)>sz*.5||X<cur.x1-sz*2){cur={y:Y,x0:X,x1:X+(x.width||0),sz,t:x.str};L.push(cur)}else{cur.t+=(cur.t.endsWith(' ')||x.str.startsWith(' ')?'':' ')+x.str;cur.x1=Math.max(cur.x1,X+(x.width||0));cur.sz=Math.max(cur.sz,sz)}}
+    if(!cur||Math.abs(Y-cur.y)>sz*.5||X<cur.x1-sz*2||X-cur.x1>sz*1.5){cur={y:Y,x0:X,x1:X+(x.width||0),sz,t:x.str};L.push(cur)}else{cur.t+=(cur.t.endsWith(' ')||x.str.startsWith(' ')?'':' ')+x.str;cur.x1=Math.max(cur.x1,X+(x.width||0));cur.sz=Math.max(cur.sz,sz)}}
   return bannerMd(L.map(l=>({t:l.t,h:l.sz,r:[l.x0/W,1-(l.y+l.sz)/H,l.x1/W,1-l.y/H]})))}
 const needOcr=()=>lib('tesseract',CD+'tesseract.js/5.1.1/tesseract.min.js',()=>window.Tesseract);
 /* prepara a foto para o leitor: lado maior ~2800 px (letra pequena fica legível), cinza, e fundo escuro vira claro.
@@ -459,8 +468,9 @@ async function bannerOcr(blob,onp){
   const w=await Tesseract.createWorker('por',1,{langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/por/4.0.0_best_int',logger:m=>{if(onp&&m.status)onp(m.status,m.progress||0)}});
   try{const {data}=await w.recognize(blob);
     const L=[];
-    for(const l of (data.lines||[]).filter(l=>l.confidence>35)){const h=(l.rowAttributes&&l.rowAttributes.row_height)||(l.bbox.y1-l.bbox.y0),ws=(l.words||[]).filter(w=>w.text.trim());if(!ws.length)continue;
-      let seg=null;for(const w of ws){if(!seg||w.bbox.x0-seg.x1>Math.max(h*2,W*.04)){seg={t:w.text,x0:w.bbox.x0,x1:w.bbox.x1,y0:l.bbox.y0,y1:l.bbox.y1,h};L.push(seg)}else{seg.t+=' '+w.text;seg.x1=w.bbox.x1}}}
+    for(const l of (data.lines||[]).filter(l=>l.confidence>35)){const h=(l.rowAttributes&&l.rowAttributes.row_height)||(l.bbox.y1-l.bbox.y0),ws=(l.words||[]).filter(w=>w.text.trim()&&w.confidence>=45);if(!ws.length)continue;
+      let seg=null;for(const w of ws){if(!seg||w.bbox.x0-seg.x1>Math.max(h*1.5,W*.02)){seg={t:w.text,x0:w.bbox.x0,x1:w.bbox.x1,y0:l.bbox.y0,y1:l.bbox.y1,h,c:w.confidence,n:1};L.push(seg)}else{seg.t+=' '+w.text;seg.x1=w.bbox.x1;seg.c+=w.confidence;seg.n++}}}
+    for(let k=L.length-1;k>=0;k--)if(L[k].c/L[k].n<60)L.splice(k,1); /* trecho que o leitor não entendeu (figura, logo) não vira fala */
     L.forEach(g=>{g.r=[g.x0/W,g.y0/H,g.x1/W,g.y1/H]});
     const r=bannerMd(L);r.duvidas=[...new Set((data.words||[]).filter(x=>x.confidence<70&&/[A-Za-zÀ-ý]{3}/.test(x.text)).map(x=>x.text.replace(/[^\wÀ-ý%-]/g,'')))].filter(Boolean).slice(0,30);return r}finally{w.terminate()}}
 function ligarPoster(p,titulo,texto,used){
@@ -477,7 +487,7 @@ const LIGA={problema:'E por que isso é um problema?',objetivo:'Então, o que es
 const TATICA={abertura:'Comece olhando para o público, não para a tela. Diga o dado e pause 2 segundos.',problema:'Mostre por que isso importa para quem está ouvindo.',objetivo:'Diga o objetivo em uma frase só, como uma promessa.',
  metodo:'Diga em uma frase como fizeram; o detalhe fica para as perguntas.',resultado:'Fale o número devagar, pause antes e depois e aponte para onde ele aparece.',limitacao:'Fale da limitação com calma: mostra honestidade, não fraqueza.',
  conclusao:'Repita a mensagem principal em uma frase e agradeça. Nada de informação nova aqui.',outro:'Uma ideia por frase e olhe para pessoas diferentes.'};
-const BANCA_PAPEL={abertura:'De onde vem esse dado?',problema:'Qual é a fonte desse problema?',objetivo:'Como vocês sabem se atingiram o objetivo?',metodo:'Por que esse método e não outro?',resultado:'Esse resultado vale para outros casos?',limitacao:'Como resolveriam essa limitação?',conclusao:'O que fariam diferente?',outro:'Isso foi medido?'};
+const BANCA_PAPEL={abertura:'Por que esse tema importa agora?',problema:'Qual é a fonte desse problema?',objetivo:'Como vocês sabem se atingiram o objetivo?',metodo:'Por que esse método e não outro?',resultado:'Esse resultado vale para outros casos?',limitacao:'Como resolveriam essa limitação?',conclusao:'O que fariam diferente?',outro:'Isso foi medido?'};
 /* frase falada: corta frase longa em pontos seguros */
 function falada(f){if(f.split(' ').length<=22)return[f];
   const m=f.match(/^(.{40,}?)(?:;\s+|,\s+(?:e|mas|pois|porque|por isso)\s+)(.{20,})$/i);if(!m)return[f];
@@ -495,7 +505,7 @@ function gerarLocal(p){
   const blocos=ss.map((s,i)=>{
     const papel=pap[i],maxW=Math.max(35,Math.min(170,Math.round(total*PESO[papel]/somaP)));
     let fr=escolher(s.fr,maxW);
-    if(papel==='abertura'&&gancho)fr=[gancho,...fr.filter(f=>f!==gancho)].slice(0,Math.max(2,fr.length));
+    if(i===iAb&&gancho)fr=[gancho,...fr.filter(f=>f!==gancho)].slice(0,Math.max(2,fr.length));
     let frases=fr.flatMap(falada);
     /* corte opcional: a frase menos importante do meio pode sair se o tempo apertar */
     let corte=-1;if(frases.length>=4){let mn=1e9;frases.forEach((f,k)=>{if(k===0||k===frases.length-1)return;const v=(numIn(f)?2:0)+(KW.test(f)?2:0);if(v<mn){mn=v;corte=k}})}
@@ -503,11 +513,11 @@ function gerarLocal(p){
     const ps=frases.map((f,k)=>k===corte?`✂ ${f} ⟧`:f),paras=[];for(let k=0;k<ps.length;k+=2)paras.push(ps.slice(k,k+2).join(' '));
     let fl=paras.map((x,k)=>k<paras.length-1?x+' [PAUSA]':x).join('\n\n');
     const num=numIn(fl);if(num){const re=new RegExp('(^|[^\\d.,])('+num.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![\\d])');fl=fl.replace(re,'$1**$2**')}
-    if(papel==='abertura'&&gancho&&fr[0]===gancho)fl=fl.replace(/^([^.!?]*[.!?])/,'$1 [PAUSA]').replace(/\[PAUSA\]\s*\[PAUSA\]/,'[PAUSA]');
+    if(i===iAb&&gancho&&fr[0]===gancho)fl=fl.replace(/^(.*?[.!?])(?=\s|$)/,'$1 [PAUSA]').replace(/\[PAUSA\]\s*\[PAUSA\]/,'[PAUSA]');
     if(n)fl=`[OLHAR: slide ${n}] `+fl;else if(pv)fl=`[GESTO: apontar ${pv.rotulo} no pôster] `+fl;
-    if(papel==='abertura'&&!n&&!pv)fl='[OLHAR: público] '+fl;
-    const siglas=[...new Set([...frases.join(' ').matchAll(SIGLA)].map(m=>m[1]).filter(x=>!NAO_SIGLA.has(x)&&!explicada.has(x)))].slice(0,2);siglas.forEach(x=>explicada.add(x));
-    const simS=s.fr.find(x=>SIM.test(x)),numS=s.fr.find(x=>numIn(x)),fonS=s.fr.find(x=>FONTE.test(x)),porS=s.fr.find(x=>/porque|pois|devido|por isso|objetivo/i.test(x));
+    if(i===iAb&&!n&&!pv)fl='[OLHAR: público] '+fl;
+    const semCit=frases.join(' ').replace(/\([^)]*\d{4}[^)]*\)/g,''),siglas=[...new Set([...semCit.matchAll(SIGLA)].map(m=>m[1]).filter(x=>!NAO_SIGLA.has(x)&&!explicada.has(x)&&!new RegExp(`[A-ZÀ-Ý]{3,}\\s+${x}\\b|\\b${x}\\s+[A-ZÀ-Ý]{3,}`).test(semCit)))].slice(0,2);siglas.forEach(x=>explicada.add(x));
+    const simS=s.fr.find(x=>SIM.test(x)),numS=s.fr.find(x=>numIn(x)),fonS=s.fr.find(x=>FONTE.test(x)),porS=s.fr.find(x=>/porque|pois|devido|por isso/i.test(x));
     const dicas=[c.tipo==='feira'&&papel==='abertura'?'Na feira a pessoa passa rápido: diga o dado em 10 segundos e aponte para o banner.':c.tipo==='pitch'&&papel==='conclusao'?'Termine com um pedido claro: o que você quer de quem ouviu.':TATICA[papel],
       simS?'Este trecho é simulação ou estimativa: diga “na simulação, esperamos” ou “estimativa dos autores”, nunca “comprovamos”.':'',
       siglas.length?`Explique ${siglas.join(' e ')} em poucas palavras na primeira vez.`:'',
@@ -518,7 +528,7 @@ function gerarLocal(p){
     if(simS){const sm=/simula/i.test(simS);q.push(`- *Isso foi medido ou é simulação?* → É ${sm?'simulação':'estimativa'}, segundo o trabalho: ${cite(simS)} Dizer ${sm?'“na simulação, esperamos”':'“estimativa dos autores”'}.`)}
     if(fonS&&fonS!==simS&&fonS!==numS)q.push(`- *Qual é a fonte dessa informação?* → ${cite(fonS)} (trecho do trabalho)`);
     if(papel==='limitacao'||papel==='conclusao')q.push(limF?`- *Quais são as limitações?* → ${cite(limF)} (trecho do trabalho)`:'- *Quais são as limitações?* → O trabalho não informa; dizer que é uma limitação e o que fariam a seguir.');
-    if(porS)q.push(`- *${BANCA_PAPEL[papel]}* → ${cite(porS)} (trecho do trabalho)`);
+    if(porS)q.push(`- *${papel==='metodo'?BANCA_PAPEL.metodo:'Por que isso acontece?'}* → ${cite(porS)} (trecho do trabalho)`);
     q.push(`- *${BANCA_PAPEL[papel]}* → O trabalho não informa; dizer que é uma limitação e o que fariam a seguir.`);
     q.push(limF?`- *Quais são as limitações?* → ${cite(limF)} (trecho do trabalho)`:'- *Quais são as limitações?* → O trabalho não informa; dizer que é uma limitação e o que fariam a seguir.');
     const vistos=new Set(),qs=q.filter(x=>{const k=x.match(/\*([^*]+)\*/)[1];if(vistos.has(k))return false;vistos.add(k);return true}).slice(0,c.tipo==='feira'?2:3);
